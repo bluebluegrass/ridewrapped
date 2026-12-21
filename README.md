@@ -12,7 +12,7 @@ That’s how this edition earned its title, **Sunday Rider**.
 
 In about a minute, help the rider remember one day on the bike, discover a habit they might have missed, and leave with a poster worth sending to a friend.
 
-The working prototype has nine screens, replay controls, and a downloadable 1080 × 1920 PNG. This edition uses a December 21 snapshot from the COROS MCP. The recap runs offline with the verified figures embedded.
+The working prototype has nine screens, replay controls, and a downloadable 1080 × 1920 PNG. This edition uses a December 21 snapshot from the COROS MCP. The recap runs offline with the verified figures embedded. Since Dec 21, preview.html also imports .gpx / .tcx files locally in the browser (no login, no upload): imported rides replace the sample data, all nine screens recompute, and the longest ride's GPS track is drawn when the file has one. .fit is not supported yet.
 
 ## What to borrow from Spotify Wrapped
 
@@ -131,7 +131,7 @@ Use the [COROS bulk export instructions](https://support.coros.com/hc/en-us/arti
 | Stage | Deliverable | Acceptance criteria |
 |---|---|---|
 | Prototype · ready | preview.html, local map and bike images, and poster.png | Nine screens, equipment editing, navigation, replay, and portrait PNG download |
-| Data import | Local FIT parser, reconciliation report, story.json | Reproduce the sample dates, duration, and longest ride. Explain distance differences and check annual totals against COROS. |
+| Data import | In-browser GPX/TCX import in preview.html (local, no login) | Imported rides replace the sample data and all nine screens recompute. FIT support and a reconciliation report are still to do. |
 | Mobile release | Adaptive templates, optional photos, swipe controls, text transcript | Test on Safari and Chrome phones. Check long numbers, skips, back navigation, offline replay, and a long-press fallback for saving. |
 | Annual edition | Offline HTML and share poster | Cover January 1 through December 31, 2026. Resolve duplicates, recalculate the title, and inspect the exported file for private data. |
 

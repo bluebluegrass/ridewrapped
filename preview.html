@@ -50,6 +50,7 @@ a.kit-item:hover .kit-name,a.kit-item:focus-visible .kit-name{text-decoration:un
   <footer><button type="button" id="add-gear">Add item</button><button type="submit">Save kit</button></footer>
  </form>
 </dialog>
+<input type="file" id="ride-import" accept=".gpx,.tcx" multiple hidden>
 <script src="kit-share-photos.js"></script>
 <script>
 const destinations = [
@@ -67,7 +68,17 @@ const destinations = [
 const paper='#f6efe3',ink='#2c3435',red='#b87865',mint='#d9e3da',blue='#465f6c',accent='#874738'
 const canvas=document.querySelector('canvas'),nav=document.querySelector('nav'),quiz=document.querySelector('section')
 let c=canvas.getContext('2d')
-const rides = [{"date":"2026-07-23","km":19.79,"seconds":3269,"kcal":452,"gain":29,"avg":21.8,"peak":37.0692},{"date":"2026-07-25","km":65.89,"seconds":10845,"kcal":1664,"gain":92,"avg":21.9,"peak":31.168799999999997},{"date":"2026-07-28","km":20.11,"seconds":3344,"kcal":434,"gain":23,"avg":21.7,"peak":32.6088},{"date":"2026-07-29","km":44.64,"seconds":6830,"kcal":1076,"gain":40,"avg":23.5,"peak":35.488800000000005},{"date":"2026-08-03","km":20.64,"seconds":3462,"kcal":439,"gain":20,"avg":21.5,"peak":32.6808},{"date":"2026-08-06","km":27.56,"seconds":4807,"kcal":548,"gain":77,"avg":20.6,"peak":34.7688},{"date":"2026-08-09","km":89.9,"seconds":15494,"kcal":2104,"gain":141,"avg":20.9,"peak":36.5004},{"date":"2026-08-16","km":108.86,"seconds":18455,"kcal":2766,"gain":243,"avg":21.2,"peak":36.4716},{"date":"2026-08-18","km":41.71,"seconds":7117,"kcal":993,"gain":41,"avg":21.1,"peak":32.428799999999995},{"date":"2026-08-22","km":60.86,"seconds":9345,"kcal":1487,"gain":60,"avg":23.5,"peak":32.9112},{"date":"2026-08-25","km":22.98,"seconds":3603,"kcal":619,"gain":28,"avg":23.0,"peak":30.5892},{"date":"2026-08-30","km":37.41,"seconds":6057,"kcal":1050,"gain":66,"avg":22.2,"peak":34.9308},{"date":"2026-09-06","km":65.92,"seconds":9980,"kcal":1745,"gain":111,"avg":23.8,"peak":34.9092},{"date":"2026-09-20","km":58.44,"seconds":9928,"kcal":1511,"gain":312,"avg":21.2,"peak":35.6112},{"date":"2026-09-27","km":49.13,"seconds":8677,"kcal":1246,"gain":203,"avg":20.4,"peak":33.5484},{"date":"2026-10-04","km":46.93,"seconds":7401,"kcal":1262,"gain":59,"avg":22.8,"peak":33.5916},{"date":"2026-10-10","km":1.99,"seconds":408,"kcal":51,"gain":8,"avg":17.6,"peak":25.250400000000003},{"date":"2026-10-11","km":21.86,"seconds":3481,"kcal":573,"gain":25,"avg":22.6,"peak":33.1416},{"date":"2026-10-12","km":23.87,"seconds":3641,"kcal":627,"gain":21,"avg":23.6,"peak":33.3504},{"date":"2026-10-14","km":20.4,"seconds":3117,"kcal":551,"gain":28,"avg":23.6,"peak":33.03},{"date":"2026-10-15","km":20.18,"seconds":2959,"kcal":534,"gain":26,"avg":24.6,"peak":34.7688},{"date":"2026-10-31","km":58.27,"seconds":9787,"kcal":1440,"gain":85,"avg":21.4,"peak":35.1792},{"date":"2026-11-07","km":82.37,"seconds":13738,"kcal":1939,"gain":72,"avg":21.6,"peak":34.2108},{"date":"2026-11-17","km":28.54,"seconds":9327,"kcal":1156,"gain":565,"avg":11.0,"peak":40.071600000000004},{"date":"2026-11-18","km":45.37,"seconds":11961,"kcal":1683,"gain":993,"avg":13.7,"peak":41.140800000000006},{"date":"2026-11-28","km":19.91,"seconds":3529,"kcal":637,"gain":30,"avg":20.3,"peak":30.96},{"date":"2026-12-05","km":64.62,"seconds":10706,"kcal":1674,"gain":84,"avg":21.7,"peak":35.3088},{"date":"2026-12-13","km":62.34,"seconds":12946,"kcal":1798,"gain":147,"avg":17.3,"peak":34.171200000000006},{"date":"2026-12-20","km":69.5,"seconds":11663,"kcal":1771,"gain":70,"avg":21.5,"peak":33.5304},{"date":"2026-12-21","km":20.52,"seconds":3756,"kcal":496,"gain":16,"avg":19.7,"peak":27.1}]
+const SAMPLE_RIDES = [{"date":"2026-07-23","km":19.79,"seconds":3269,"kcal":452,"gain":29,"avg":21.8,"peak":37.0692},{"date":"2026-07-25","km":65.89,"seconds":10845,"kcal":1664,"gain":92,"avg":21.9,"peak":31.168799999999997},{"date":"2026-07-28","km":20.11,"seconds":3344,"kcal":434,"gain":23,"avg":21.7,"peak":32.6088},{"date":"2026-07-29","km":44.64,"seconds":6830,"kcal":1076,"gain":40,"avg":23.5,"peak":35.488800000000005},{"date":"2026-08-03","km":20.64,"seconds":3462,"kcal":439,"gain":20,"avg":21.5,"peak":32.6808},{"date":"2026-08-06","km":27.56,"seconds":4807,"kcal":548,"gain":77,"avg":20.6,"peak":34.7688},{"date":"2026-08-09","km":89.9,"seconds":15494,"kcal":2104,"gain":141,"avg":20.9,"peak":36.5004},{"date":"2026-08-16","km":108.86,"seconds":18455,"kcal":2766,"gain":243,"avg":21.2,"peak":36.4716},{"date":"2026-08-18","km":41.71,"seconds":7117,"kcal":993,"gain":41,"avg":21.1,"peak":32.428799999999995},{"date":"2026-08-22","km":60.86,"seconds":9345,"kcal":1487,"gain":60,"avg":23.5,"peak":32.9112},{"date":"2026-08-25","km":22.98,"seconds":3603,"kcal":619,"gain":28,"avg":23.0,"peak":30.5892},{"date":"2026-08-30","km":37.41,"seconds":6057,"kcal":1050,"gain":66,"avg":22.2,"peak":34.9308},{"date":"2026-09-06","km":65.92,"seconds":9980,"kcal":1745,"gain":111,"avg":23.8,"peak":34.9092},{"date":"2026-09-20","km":58.44,"seconds":9928,"kcal":1511,"gain":312,"avg":21.2,"peak":35.6112},{"date":"2026-09-27","km":49.13,"seconds":8677,"kcal":1246,"gain":203,"avg":20.4,"peak":33.5484},{"date":"2026-10-04","km":46.93,"seconds":7401,"kcal":1262,"gain":59,"avg":22.8,"peak":33.5916},{"date":"2026-10-10","km":1.99,"seconds":408,"kcal":51,"gain":8,"avg":17.6,"peak":25.250400000000003},{"date":"2026-10-11","km":21.86,"seconds":3481,"kcal":573,"gain":25,"avg":22.6,"peak":33.1416},{"date":"2026-10-12","km":23.87,"seconds":3641,"kcal":627,"gain":21,"avg":23.6,"peak":33.3504},{"date":"2026-10-14","km":20.4,"seconds":3117,"kcal":551,"gain":28,"avg":23.6,"peak":33.03},{"date":"2026-10-15","km":20.18,"seconds":2959,"kcal":534,"gain":26,"avg":24.6,"peak":34.7688},{"date":"2026-10-31","km":58.27,"seconds":9787,"kcal":1440,"gain":85,"avg":21.4,"peak":35.1792},{"date":"2026-11-07","km":82.37,"seconds":13738,"kcal":1939,"gain":72,"avg":21.6,"peak":34.2108},{"date":"2026-11-17","km":28.54,"seconds":9327,"kcal":1156,"gain":565,"avg":11.0,"peak":40.071600000000004},{"date":"2026-11-18","km":45.37,"seconds":11961,"kcal":1683,"gain":993,"avg":13.7,"peak":41.140800000000006},{"date":"2026-11-28","km":19.91,"seconds":3529,"kcal":637,"gain":30,"avg":20.3,"peak":30.96},{"date":"2026-12-05","km":64.62,"seconds":10706,"kcal":1674,"gain":84,"avg":21.7,"peak":35.3088},{"date":"2026-12-13","km":62.34,"seconds":12946,"kcal":1798,"gain":147,"avg":17.3,"peak":34.171200000000006},{"date":"2026-12-20","km":69.5,"seconds":11663,"kcal":1771,"gain":70,"avg":21.5,"peak":33.5304},{"date":"2026-12-21","km":20.52,"seconds":3756,"kcal":496,"gain":16,"avg":19.7,"peak":27.1}]
+// Imported rides (GPX/TCX, parsed locally in this browser) replace the sample
+// data below. The sample stays as the built-in demo. See handleRideImport().
+let savedImport=null
+try{savedImport=JSON.parse(localStorage.getItem('ride-wrapped-2026-import-v1'))}catch{}
+if(!savedImport||!Array.isArray(savedImport.rides)||!savedImport.rides.length||savedImport.rides.some(r=>!r||typeof r.date!=='string'||!(r.km>0)||!(r.seconds>0)))savedImport=null
+const importedActive=!!savedImport
+const savedTrack=importedActive&&Array.isArray(savedImport.track)&&savedImport.track.length>1?savedImport.track:null
+const rides=importedActive?savedImport.rides:SAMPLE_RIDES
+const dataSource=importedActive?'YOUR IMPORT':'COROS'
+const rangeLabel=importedActive?formatRange(rides):'JAN 1 – DEC 21, 2026'
 const km = rides.map(ride => ride.km)
 const sundayRides = rides.filter(ride => new Date(ride.date).getUTCDay()===0)
 const sunday = sundayRides.reduce((sum,ride) => sum + ride.km,0)
@@ -75,7 +86,7 @@ const longest = rides.reduce((best, ride) => ride.km > best.km ? ride : best)
 const timeLabel = seconds => Math.floor(seconds/3600)+'h '+String(Math.floor(seconds/60)%60).padStart(2,'0')+'m '+String(seconds%60).padStart(2,'0')+'s'
 const distance = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
 
-let page=0,frame,routeProgress=0
+let page=0,frame,routeProgress=0,importNote=''
 const tau=2*Math.PI
 function label(s,x,y,size,color=ink,max=950,face='Avenir Next'){
  c.font='900 '+size+'px "'+face+'" ,sans-serif';c.fillStyle=color;c.fillText(s,x,y,max)
@@ -178,10 +189,11 @@ function drawSpeed(){
   label(benchmark,x,y+577,38,blue,width)
  })
 }
-const route = [[131.4,55.0],[127.3,63.5],[129.2,68.1],[118.0,83.4],[115.9,96.1],[119.2,102.9],[112.4,129.9],[113.6,136.4],[112.7,146.9],[106.0,148.3],[112.5,146.8],[112.7,142.4],[114.6,153.2],[136.0,146.4],[139.2,153.0],[144.1,176.5],[162.5,172.0],[161.2,167.1],[164.0,164.8],[166.6,165.1],[197.7,142.3],[211.2,137.4],[207.0,133.3],[207.8,131.6],[213.6,135.0],[210.9,133.6],[212.1,131.8],[219.8,131.0],[221.5,134.0],[261.5,136.6],[270.3,142.5],[272.2,139.9],[278.7,141.8],[276.4,144.0],[277.4,145.5],[284.6,138.3],[293.1,139.0],[321.9,162.3],[350.7,183.1],[359.8,185.8],[371.8,184.1],[390.8,190.6],[395.7,193.9],[402.1,200.4],[401.0,207.8],[394.3,212.7],[403.1,217.8],[403.3,223.6],[466.3,225.7],[499.3,233.4],[500.8,236.8],[504.7,236.6],[562.3,272.0],[565.2,271.2],[685.1,344.5],[686.7,341.1],[691.2,340.9],[694.1,337.0],[696.5,336.7],[696.6,327.6],[699.3,323.9],[704.7,326.7],[711.0,332.7],[720.1,347.9],[723.0,346.6],[724.8,348.0],[745.3,347.7],[750.5,343.8],[745.1,334.1],[744.0,329.0],[772.1,318.4],[780.1,321.0],[794.8,322.3],[796.1,312.2],[802.7,305.2],[820.8,301.9],[837.2,302.7],[839.3,318.4],[833.5,320.7],[831.6,324.2],[833.3,349.4],[829.4,361.0],[824.3,367.3],[827.3,368.9],[834.8,369.0],[836.1,374.5],[843.0,373.7],[845.9,382.7],[839.9,396.7],[834.9,401.8],[831.2,417.4],[829.1,432.6],[830.6,442.1],[829.2,457.3],[825.0,472.8],[824.3,483.1],[823.8,482.0],[825.8,488.5],[822.2,490.0],[820.4,493.8],[814.8,494.7],[812.2,497.0],[798.4,515.5],[790.9,523.0],[788.6,528.0],[789.7,525.4],[791.5,530.4],[795.9,532.2],[802.4,543.2],[815.5,559.6],[826.8,566.0],[833.4,562.4],[835.5,562.7],[834.9,567.9],[836.3,568.7],[830.0,568.7],[821.0,566.0],[822.3,569.1],[821.3,579.8],[823.1,600.9],[814.4,614.4],[823.6,615.0],[810.9,664.9],[793.4,699.1],[781.2,680.4],[771.3,690.3],[757.2,697.6],[771.7,740.2],[763.2,756.0],[765.0,762.3],[751.7,765.0],[726.1,762.4],[724.7,735.4],[729.8,699.1],[708.4,697.3],[705.7,693.4],[695.8,686.9],[698.5,679.2],[702.6,673.3],[715.4,678.2],[716.7,677.4],[718.6,670.5],[725.4,666.1],[730.8,652.9],[728.2,648.0],[708.5,646.1],[697.3,647.6],[687.4,644.8],[670.5,635.8],[659.3,620.5],[658.4,618.1],[659.9,617.2],[671.4,614.9],[671.2,607.8],[675.6,603.5],[676.2,599.6],[670.9,590.1],[658.6,575.1],[649.8,559.4],[651.6,536.1],[646.8,527.3],[652.1,524.1],[660.6,524.4],[664.2,519.8],[675.7,516.4],[681.1,518.8],[686.7,517.0],[670.3,498.5],[682.5,477.9],[682.0,481.2],[686.5,483.6],[696.0,507.6],[718.8,502.3],[722.0,500.1],[718.6,485.3],[718.7,472.1],[730.2,464.4],[737.5,462.1],[739.8,463.4],[759.4,456.4],[761.3,458.2],[762.4,463.2],[768.6,467.5],[770.8,466.1],[780.2,455.7],[777.6,453.6],[778.0,451.3],[782.9,447.8],[774.0,443.4],[755.0,427.4],[758.5,422.0],[764.8,404.2],[767.3,401.3],[760.3,397.3],[757.5,393.2],[738.2,392.8],[731.0,396.5],[703.9,364.6],[703.7,356.3],[698.7,354.8],[694.2,349.7],[689.0,352.9],[685.0,349.4],[686.7,341.1],[685.8,337.8],[679.7,329.1],[668.9,318.9],[668.0,314.1],[662.1,311.9],[655.5,312.4],[649.5,299.7],[653.5,292.3],[646.3,287.1],[637.5,272.0],[634.9,270.6],[622.0,252.7],[614.3,258.8],[609.9,254.1],[606.1,255.5],[603.0,251.6],[594.3,247.8],[585.1,236.1],[568.1,222.0],[558.6,211.4],[547.3,203.1],[538.2,202.9],[523.2,214.0],[507.8,237.2],[504.6,235.3],[503.0,231.6],[497.1,233.7],[488.0,230.3],[466.8,225.8],[366.3,223.2],[360.1,221.3],[357.5,213.8],[352.0,213.2],[341.8,215.4],[331.7,209.5],[326.3,203.2],[320.5,199.8],[320.8,197.5],[324.8,194.8],[337.8,200.5],[343.1,199.1],[346.9,195.6],[290.0,146.4],[268.7,138.8],[267.0,140.3],[261.4,136.6],[221.2,133.9],[218.0,120.3],[217.9,98.1],[216.0,97.1],[215.5,79.4],[196.0,73.8],[146.0,63.8],[131.6,55.1]]
+const route = savedTrack || [[131.4,55.0],[127.3,63.5],[129.2,68.1],[118.0,83.4],[115.9,96.1],[119.2,102.9],[112.4,129.9],[113.6,136.4],[112.7,146.9],[106.0,148.3],[112.5,146.8],[112.7,142.4],[114.6,153.2],[136.0,146.4],[139.2,153.0],[144.1,176.5],[162.5,172.0],[161.2,167.1],[164.0,164.8],[166.6,165.1],[197.7,142.3],[211.2,137.4],[207.0,133.3],[207.8,131.6],[213.6,135.0],[210.9,133.6],[212.1,131.8],[219.8,131.0],[221.5,134.0],[261.5,136.6],[270.3,142.5],[272.2,139.9],[278.7,141.8],[276.4,144.0],[277.4,145.5],[284.6,138.3],[293.1,139.0],[321.9,162.3],[350.7,183.1],[359.8,185.8],[371.8,184.1],[390.8,190.6],[395.7,193.9],[402.1,200.4],[401.0,207.8],[394.3,212.7],[403.1,217.8],[403.3,223.6],[466.3,225.7],[499.3,233.4],[500.8,236.8],[504.7,236.6],[562.3,272.0],[565.2,271.2],[685.1,344.5],[686.7,341.1],[691.2,340.9],[694.1,337.0],[696.5,336.7],[696.6,327.6],[699.3,323.9],[704.7,326.7],[711.0,332.7],[720.1,347.9],[723.0,346.6],[724.8,348.0],[745.3,347.7],[750.5,343.8],[745.1,334.1],[744.0,329.0],[772.1,318.4],[780.1,321.0],[794.8,322.3],[796.1,312.2],[802.7,305.2],[820.8,301.9],[837.2,302.7],[839.3,318.4],[833.5,320.7],[831.6,324.2],[833.3,349.4],[829.4,361.0],[824.3,367.3],[827.3,368.9],[834.8,369.0],[836.1,374.5],[843.0,373.7],[845.9,382.7],[839.9,396.7],[834.9,401.8],[831.2,417.4],[829.1,432.6],[830.6,442.1],[829.2,457.3],[825.0,472.8],[824.3,483.1],[823.8,482.0],[825.8,488.5],[822.2,490.0],[820.4,493.8],[814.8,494.7],[812.2,497.0],[798.4,515.5],[790.9,523.0],[788.6,528.0],[789.7,525.4],[791.5,530.4],[795.9,532.2],[802.4,543.2],[815.5,559.6],[826.8,566.0],[833.4,562.4],[835.5,562.7],[834.9,567.9],[836.3,568.7],[830.0,568.7],[821.0,566.0],[822.3,569.1],[821.3,579.8],[823.1,600.9],[814.4,614.4],[823.6,615.0],[810.9,664.9],[793.4,699.1],[781.2,680.4],[771.3,690.3],[757.2,697.6],[771.7,740.2],[763.2,756.0],[765.0,762.3],[751.7,765.0],[726.1,762.4],[724.7,735.4],[729.8,699.1],[708.4,697.3],[705.7,693.4],[695.8,686.9],[698.5,679.2],[702.6,673.3],[715.4,678.2],[716.7,677.4],[718.6,670.5],[725.4,666.1],[730.8,652.9],[728.2,648.0],[708.5,646.1],[697.3,647.6],[687.4,644.8],[670.5,635.8],[659.3,620.5],[658.4,618.1],[659.9,617.2],[671.4,614.9],[671.2,607.8],[675.6,603.5],[676.2,599.6],[670.9,590.1],[658.6,575.1],[649.8,559.4],[651.6,536.1],[646.8,527.3],[652.1,524.1],[660.6,524.4],[664.2,519.8],[675.7,516.4],[681.1,518.8],[686.7,517.0],[670.3,498.5],[682.5,477.9],[682.0,481.2],[686.5,483.6],[696.0,507.6],[718.8,502.3],[722.0,500.1],[718.6,485.3],[718.7,472.1],[730.2,464.4],[737.5,462.1],[739.8,463.4],[759.4,456.4],[761.3,458.2],[762.4,463.2],[768.6,467.5],[770.8,466.1],[780.2,455.7],[777.6,453.6],[778.0,451.3],[782.9,447.8],[774.0,443.4],[755.0,427.4],[758.5,422.0],[764.8,404.2],[767.3,401.3],[760.3,397.3],[757.5,393.2],[738.2,392.8],[731.0,396.5],[703.9,364.6],[703.7,356.3],[698.7,354.8],[694.2,349.7],[689.0,352.9],[685.0,349.4],[686.7,341.1],[685.8,337.8],[679.7,329.1],[668.9,318.9],[668.0,314.1],[662.1,311.9],[655.5,312.4],[649.5,299.7],[653.5,292.3],[646.3,287.1],[637.5,272.0],[634.9,270.6],[622.0,252.7],[614.3,258.8],[609.9,254.1],[606.1,255.5],[603.0,251.6],[594.3,247.8],[585.1,236.1],[568.1,222.0],[558.6,211.4],[547.3,203.1],[538.2,202.9],[523.2,214.0],[507.8,237.2],[504.6,235.3],[503.0,231.6],[497.1,233.7],[488.0,230.3],[466.8,225.8],[366.3,223.2],[360.1,221.3],[357.5,213.8],[352.0,213.2],[341.8,215.4],[331.7,209.5],[326.3,203.2],[320.5,199.8],[320.8,197.5],[324.8,194.8],[337.8,200.5],[343.1,199.1],[346.9,195.6],[290.0,146.4],[268.7,138.8],[267.0,140.3],[261.4,136.6],[221.2,133.9],[218.0,120.3],[217.9,98.1],[216.0,97.1],[215.5,79.4],[196.0,73.8],[146.0,63.8],[131.6,55.1]]
 const routeMap=new Image()
 routeMap.onload=()=>{if(page===7)draw(routeProgress)}
 routeMap.src='longest-ride-map.webp'
+const usingSampleRoute=!savedTrack
 const routeDistances=[0]
 for(let i=1;i<route.length;i++){
  const [x,y]=route[i]
@@ -193,7 +205,7 @@ function drawRoute(progress){
  c.save()
  c.translate(64,600)
  box('#e6e1d7',0,0,952,820)
- if(routeMap.complete&&routeMap.naturalWidth)c.drawImage(routeMap,0,0)
+ if(usingSampleRoute&&routeMap.complete&&routeMap.naturalWidth)c.drawImage(routeMap,0,0)
  c.lineJoin='round'
  c.lineCap='round'
  c.beginPath()
@@ -562,6 +574,31 @@ document.querySelector('#kit-form').onsubmit=event=>{
  kitEditor.close()
 }
 
+function fmtRideDate(dateStr){
+ const d=new Date(dateStr+'T12:00:00Z')
+ return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()]+', '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getUTCMonth()]+' '+d.getUTCDate()
+}
+function formatRange(list){
+ const months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC']
+ const f=s=>{const d=new Date(s+'T12:00:00Z');return months[d.getUTCMonth()]+' '+d.getUTCDate()}
+ const sorted=[...list].map(r=>r.date).sort()
+ return f(sorted[0])+' – '+f(sorted[sorted.length-1])+', '+new Date(sorted[sorted.length-1]+'T12:00:00Z').getUTCFullYear()
+}
+function computeRiderTitle(list){
+ const total=list.reduce((s,r)=>s+r.km,0)
+ const byDay={}
+ for(const r of list){
+  const day=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(r.date+'T12:00:00Z').getUTCDay()]
+  byDay[day]=byDay[day]||{count:0,km:0};byDay[day].count++;byDay[day].km+=r.km
+ }
+ const days=Object.entries(byDay).sort((a,b)=>b[1].km-a[1].km)
+ const [topDay,top]=days[0]||[]
+ if(list.length>=10&&top&&top.count>=4&&top.km/total>=0.4)return {title:topDay+' Rider',sub:top.count+' '+topDay+'s · '+distance(top.km)+' km'}
+ const weekendKm=(byDay.Saturday?.km||0)+(byDay.Sunday?.km||0)
+ if(list.length>=10&&weekendKm/total>=0.65)return {title:'Weekend Rider',sub:'Weekends · '+distance(weekendKm)+' km'}
+ return {title:list.length+' riding days',sub:list.length+' rides'}
+}
+const riderTitleInfo=computeRiderTitle(rides)
 const chapters = ['cover','passport','distance','elevation','time','calories','speed','longest','equipment']
 function drawWheel(x,y,r,progress){
  km.forEach((value,i)=>arc(x,y,r*(.19+i*.81/(km.length-1)),-tau/4+i*.138,tau*.92*value/longest.km*progress,r*.022,value===longest.km?paper:ink))
@@ -578,12 +615,13 @@ function draw(t){
  line('RIDE  /  2026                                          '+String(page+1).padStart(2,'0')+' — '+String(chapters.length).padStart(2,'0'),135,38)
  if(page===0){
  drawWheel(540,994,400,t);line('RIDE',390,285);line('WRAPPED',570,204)
- label(rides.length+' rides',64,1540,156,accent);line('Netherlands and Spain',1630,49)
+ label(rides.length+' rides',64,1540,156,accent);if(importNote)label(importNote,64,1630,44,accent)
+ else line(importedActive?'Your imported rides · tap Import to change':'Netherlands and Spain',1630,49)
  }else if(page===1){
  line('Your cycling passport',285,83)
- label(destinations.length+' countries',64,520,152,accent)
+ label(importedActive?rides.length+' rides':destinations.length+' countries',64,520,152,accent)
  drawPassportMap()
- line('Selected places from your GPS tracks',1700,38)
+ line(importedActive?'Sample map — GPS place matching for imports is next.':'Selected places from your GPS tracks',1700,38)
  c.textAlign='right'
  label('Natural Earth',1016,1700,30,blue)
  c.textAlign='left'
@@ -609,7 +647,7 @@ function draw(t){
  c.strokeStyle=ink;c.lineWidth=12;c.setLineDash([17,17]);c.lineDashOffset=-85*t;c.stroke();c.restore()
  arc(103*(1-t)**2+1322*(1-t)*t+646*t*t,694*(1-t)**2+946*(1-t)*t+982*t*t,16,0,tau,30,ink)
  line(baseCity+' → Barcelona',1471,85)
- line('You’d make it with '+Math.round(totalKm-barcelonaDistance)+' km to spare.',1562,47)
+ line(totalKm>=barcelonaDistance?'You’d make it with '+Math.round(totalKm-barcelonaDistance)+' km to spare.':'That’s '+Math.round(totalKm/barcelonaDistance*100)+'% of the way there.',1562,47)
  line('Barcelona is about 1,238 km as the crow flies.',1629,40)
  }else if(page===3){
  line('Almost Mount Fuji',305,86)
@@ -627,7 +665,7 @@ function draw(t){
   box(i%2?paper:'#9aafaf',110+76*i,y,260+65*Math.sin(i),4)
   box(i%2?'#9aafaf':paper,620-40*i,y+6,115+i*42,4)
  }
- label('Just '+number(fujiElevation-ascent)+' m shy.',64,1507,98,accent)
+ label(ascent>=fujiElevation?'That’s '+(ascent/fujiElevation).toFixed(1)+'× Mount Fuji.':'Just '+number(fujiElevation-ascent)+' m shy.',64,1507,98,accent)
  line('Mount Fuji stands '+number(fujiElevation)+' m above sea level.',1600,48)
  }else if(page===4){
  drawTourTime(t)
@@ -638,13 +676,14 @@ function draw(t){
  }else if(page===7){
  line('Your longest ride',270,83)
  label(distance(longest.km)+' km',64,466,182,accent)
- line('Sunday, August 16 · '+timeLabel(longest.seconds),548,53)
- drawRoute(t)
+ line(fmtRideDate(longest.date)+' · '+timeLabel(longest.seconds),548,53)
+ if(route.length>1)drawRoute(t)
+ else{label('No GPS track in this import.',64,700,54,accent);label('Import a .gpx file to see your route drawn here.',64,780,44)}
  }else if(page===8){
   line('My ride kit',305,135)
   label(equipment.length+' '+(equipment.length===1?'item':'items'),64,407,74,accent)
  }
- if(![1,5,7,8].includes(page))line('COROS     •     JAN 1 – DEC 21, 2026',1690,36)
+ if(![1,5,7,8].includes(page))line(dataSource+'     •     '+rangeLabel,1690,36)
 }
 function savePoster(){
  const poster=document.createElement('canvas')
@@ -654,12 +693,12 @@ function savePoster(){
  c=poster.getContext('2d')
  box(mint,0,0,1080,1920)
  label('RIDE WRAPPED  /  2026',64,135,38)
- label('Sunday Rider',64,370,164)
- label(sundayRides.length+' Sundays. '+distance(sunday)+' km.',64,460,53)
+ label(riderTitleInfo.title,64,370,164)
+ label(riderTitleInfo.sub,64,460,53)
  drawWheel(540,940,435,1)
  label(distance(totalKm)+' km',64,1510,158,accent)
  label(rides.length+' rides    /    Longest '+distance(longest.km)+' km',64,1610,50)
- label('COROS     •     JAN 1 – DEC 21, 2026',64,1690,36)
+ label(dataSource+'     •     '+rangeLabel,64,1690,36)
  const link=document.createElement('a')
  link.download='Ride-Wrapped-2026-through-Dec-21.png'
  c=screenContext
@@ -677,14 +716,18 @@ function go(n){
   number(ascent)+' metres of cumulative climbing, '+number(fujiElevation-ascent)+' metres shy of Mount Fuji’s summit elevation of '+number(fujiElevation)+' metres above sea level.',
   timeLabel(totalSeconds)+' in the saddle, '+Math.round(100*tourFraction)+' percent of Tadej Pogačar’s 2026 Tour de France winning time of '+timeLabel(tourWinningSeconds)+'.',
   'Café stop. COROS estimated '+number(totalCalories)+' kcal, about '+Math.round(totalCalories/snacks[snackIndex].kcal)+' '+snacks[snackIndex].name.toLowerCase()+'.',
-  'Fastest ride average: 24.6 km/h, close to a penguin swimming at up to 24 km/h. Recorded peak: 41.1 km/h, close to a wombat running at up to 40 km/h.',
-  'August 16. Your longest ride was 108.86 km, with an animated COROS route map.',
+  'Fastest ride average: '+fastestAverage.toFixed(1)+' km/h. Recorded peak: '+recordedPeak.toFixed(1)+' km/h.',
+  fmtRideDate(longest.date)+'. Your longest ride was '+distance(longest.km)+' km'+(route.length>1?', with an animated route map.':', no GPS track in this import.'),
   'My ride kit. '+equipment.length+' items.',
  ]
  canvas.setAttribute('aria-label',descriptions[page])
  kitDisplay.hidden=page!==8
  if(page===8)renderKit()
  quiz.className=page===8?'kit-action':[5,7].includes(page)?'chapter-action':''
+ if(page===0){
+  button(quiz,'Import your rides ↓',openRideImport)
+  if(importedActive)button(quiz,'Back to sample data',clearRideImport)
+ }
  if(page===5)button(quiz,'Change snack ↻',()=>{
   snackIndex=(snackIndex+1)%snacks.length
   go(5)
@@ -715,6 +758,176 @@ function animateChapter(explicitReplay=false){
  animate(start)
 }
 document.onkeydown=e=>{if(kitEditor.open||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')go(page+1);if(e.key==='ArrowLeft')go(page-1)}
+
+// === RIDE IMPORT (GPX / TCX, parsed locally, nothing uploaded) ===
+// Same parsers as the standalone import page. Output matches the rides
+// shape this page already uses: {date, km, seconds, kcal, gain, avg, peak}.
+// .fit is not supported yet (binary format, needs a dedicated decoder).
+const IMPORT_KEY='ride-wrapped-2026-import-v1'
+const KCAL_PER_KM=26
+const rideImportInput=document.querySelector('#ride-import')
+function haversineKm(lat1,lon1,lat2,lon2){
+ const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180
+ const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2
+ return 2*R*Math.asin(Math.sqrt(a))
+}
+function elevationGain(elevations,noiseM){
+ let gain=0
+ for(let i=1;i<elevations.length;i++){const d=elevations[i]-elevations[i-1];if(d>(noiseM||0))gain+=d}
+ return gain
+}
+function dateInTimezone(isoString,timeZone){
+ const d=new Date(isoString)
+ if(isNaN(d))return null
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d)
+ const get=t=>parts.find(p=>p.type===t).value
+ return `${get('year')}-${get('month')}-${get('day')}`
+}
+function stripNamespaces(xml){return xml.replace(/<\/?[A-Za-z0-9_]+:/g,m=>m[0]==='<'&&m[1]==='/'?'</':'<')}
+function textOf(block,tag){
+ const m=block.match(new RegExp('<'+tag+'[^>]*>([^<]*)</'+tag+'>'))
+ return m?m[1].trim():null
+}
+function allBlocks(xml,tag){
+ const out=[],re=new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','g')
+ let m;while((m=re.exec(xml)))out.push(m[0])
+ return out
+}
+function parseGpx(xmlText,opts){
+ const xml=stripNamespaces(xmlText)
+ const rides=[],skipped=[],tracks=[]
+ for(const trk of allBlocks(xml,'trk')){
+  const pts=[]
+  for(const pt of allBlocks(trk,'trkpt')){
+   const lat=parseFloat((pt.match(/lat="([^"]+)"/)||[])[1])
+   const lon=parseFloat((pt.match(/lon="([^"]+)"/)||[])[1])
+   const ele=textOf(pt,'ele'),time=textOf(pt,'time')
+   if(isFinite(lat)&&isFinite(lon)&&time)pts.push({lat,lon,ele:ele===null?null:parseFloat(ele),time:new Date(time)})
+  }
+  if(pts.length<2){skipped.push({reason:'GPX 轨迹点少于 2 个（可能是室内骑行，没有 GPS）'});continue}
+  let km=0,peakKmh=0
+  for(let i=1;i<pts.length;i++){
+   const dKm=haversineKm(pts[i-1].lat,pts[i-1].lon,pts[i].lat,pts[i].lon)
+   const dtS=(pts[i].time-pts[i-1].time)/1000
+   km+=dKm
+   if(dtS>=5&&dKm>0)peakKmh=Math.max(peakKmh,dKm/dtS*3600)
+  }
+  const seconds=Math.round((pts[pts.length-1].time-pts[0].time)/1000)
+  if(seconds<=0||km<=0){skipped.push({reason:'GPX 没有有效的时间或距离'});continue}
+  const eles=pts.map(p=>p.ele).filter(e=>e!==null)
+  const ride={date:dateInTimezone(pts[0].time.toISOString(),opts.timeZone),km:+km.toFixed(2),seconds,kcal:Math.round(km*KCAL_PER_KM),gain:eles.length>1?Math.round(elevationGain(eles,1)):0,avg:+(km/(seconds/3600)).toFixed(1),peak:+peakKmh.toFixed(1),_flags:['kcal-estimated','peak-approximate']}
+  rides.push(ride)
+  tracks.push({date:ride.date,km:ride.km,points:pts.map(p=>[p.lat,p.lon])})
+ }
+ return {rides,skipped,tracks}
+}
+function parseTcx(xmlText,opts){
+ const xml=stripNamespaces(xmlText)
+ const rides=[],skipped=[],tracks=[]
+ for(const act of allBlocks(xml,'Activity')){
+  const sport=(act.match(/Sport="([^"]+)"/)||[])[1]||''
+  if(sport&&!/bik|cycl/i.test(sport)){skipped.push({reason:'不是骑行（Sport='+sport+'），已跳过'});continue}
+  const laps=allBlocks(act,'Lap')
+  if(!laps.length){skipped.push({reason:'TCX 里没有 Lap'});continue}
+  let seconds=0,meters=0,kcal=0,peakMs=0,startTime=textOf(act,'Id')
+  const eles=[],pts=[]
+  for(const lap of laps){
+   if(!startTime)startTime=(lap.match(/StartTime="([^"]+)"/)||[])[1]
+   seconds+=parseFloat(textOf(lap,'TotalTimeSeconds')||'0')
+   meters+=parseFloat(textOf(lap,'DistanceMeters')||'0')
+   kcal+=parseFloat(textOf(lap,'Calories')||'0')
+   peakMs=Math.max(peakMs,parseFloat(textOf(lap,'MaximumSpeed')||'0'))
+   for(const tp of allBlocks(lap,'Trackpoint')){
+    const alt=textOf(tp,'AltitudeMeters')
+    if(alt!==null)eles.push(parseFloat(alt))
+    const la=textOf(tp,'LatitudeDegrees'),lo=textOf(tp,'LongitudeDegrees')
+    if(la!==null&&lo!==null)pts.push([parseFloat(la),parseFloat(lo)])
+   }
+  }
+  if(!startTime||meters<=0||seconds<=0){skipped.push({reason:'TCX 缺少开始时间、距离或时长'});continue}
+  const km=meters/1000
+  const ride={date:dateInTimezone(startTime,opts.timeZone),km:+km.toFixed(2),seconds:Math.round(seconds),kcal:Math.round(kcal),gain:eles.length>1?Math.round(elevationGain(eles,1)):0,avg:+(km/(seconds/3600)).toFixed(1),peak:peakMs>0?+(peakMs*3.6).toFixed(1):null,_flags:[]}
+  rides.push(ride)
+  if(pts.length>1)tracks.push({date:ride.date,km:ride.km,points:pts})
+ }
+ return {rides,skipped,tracks}
+}
+function parseRideFile(name,text,opts){
+ const lower=name.toLowerCase()
+ if(lower.endsWith('.gpx'))return parseGpx(text,opts)
+ if(lower.endsWith('.tcx'))return parseTcx(text,opts)
+ return {rides:[],skipped:[{reason:'不支持的文件类型：'+name+'（只支持 .gpx 和 .tcx）'}],tracks:[]}
+}
+function dedupeRides(list){
+ const seen=new Map(),out=[]
+ let dups=0
+ for(const r of list){
+  const key=r.date+'|'+r.km.toFixed(1)+'|'+Math.round(r.seconds/60)
+  if(seen.has(key)){dups++;continue}
+  seen.set(key,true);out.push(r)
+ }
+ return {rides:out.sort((a,b)=>a.date.localeCompare(b.date)),dups}
+}
+function publicRide(r){
+ const {_flags,...rest}=r
+ if(rest.peak===null)delete rest.peak
+ return rest
+}
+// Fit a lat/lon track into the 952x820 route box, keeping its shape.
+function projectTrack(points){
+ let minLat=Infinity,maxLat=-Infinity,minLon=Infinity,maxLon=-Infinity
+ for(const [la,lo] of points){minLat=Math.min(minLat,la);maxLat=Math.max(maxLat,la);minLon=Math.min(minLon,lo);maxLon=Math.max(maxLon,lo)}
+ const pad=24,w=952-pad*2,h=820-pad*2
+ const scale=Math.min(w/Math.max(0.0001,maxLon-minLon),h/Math.max(0.0001,maxLat-minLat))
+ const cw=(maxLon-minLon)*scale,ch=(maxLat-minLat)*scale
+ const ox=pad+(w-cw)/2,oy=pad+(h-ch)/2
+ const step=Math.max(1,Math.floor(points.length/800))
+ const out=[]
+ for(let i=0;i<points.length;i+=step){
+  const [la,lo]=points[i]
+  out.push([+((lo-minLon)*scale+ox).toFixed(1),+((maxLat-la)*scale+oy).toFixed(1)])
+ }
+ const [la,lo]=points[points.length-1]
+ const last=[+((lo-minLon)*scale+ox).toFixed(1),+((maxLat-la)*scale+oy).toFixed(1)]
+ const prev=out[out.length-1]
+ if(!prev||prev[0]!==last[0]||prev[1]!==last[1])out.push(last)
+ return out
+}
+function openRideImport(){rideImportInput.click()}
+function clearRideImport(){
+ try{localStorage.removeItem(IMPORT_KEY)}catch{}
+ location.reload()
+}
+async function handleRideImport(fileList){
+ const files=[...fileList]
+ if(!files.length)return
+ const timeZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Amsterdam'
+ const rides=[],skipped=[],tracks=[]
+ for(const f of files){
+  try{
+   const text=await f.text()
+   const parsed=parseRideFile(f.name,text,{timeZone})
+   rides.push(...parsed.rides)
+   tracks.push(...parsed.tracks)
+   parsed.skipped.forEach(s=>skipped.push(f.name+'：'+s.reason))
+  }catch(e){skipped.push(f.name+'：读不出来（'+e.message+'）')}
+ }
+ const {rides:deduped}=dedupeRides(rides)
+ if(!deduped.length){
+  importNote='No rides found in those files. Try .gpx or .tcx from Strava.'
+  if(skipped.length)importNote+=' ('+skipped[0]+')'
+  go(0)
+  return
+ }
+ const longestRide=deduped.reduce((b,r)=>r.km>b.km?r:b)
+ const track=tracks.filter(t=>t.date===longestRide.date).sort((a,b)=>Math.abs(a.km-longestRide.km)-Math.abs(b.km-longestRide.km))[0]
+ try{
+  localStorage.setItem(IMPORT_KEY,JSON.stringify({rides:deduped.map(publicRide),track:track?projectTrack(track.points):null,savedAt:new Date().toISOString()}))
+ }catch{}
+ location.reload()
+}
+rideImportInput.addEventListener('change',e=>{handleRideImport(e.target.files);e.target.value=''})
+
 function openChapter(){go(Math.max(0,chapters.indexOf(location.hash.slice(1))))}
 window.addEventListener('hashchange',openChapter)
 openChapter()
