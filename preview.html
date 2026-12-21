@@ -639,6 +639,40 @@ const badges=[
  {key:String(longestStreak),name:'Week streak',earned:longestStreak>=2,detail:longestStreak>=2?longestStreak+' weeks in a row':'Ride two weeks in a row'},
 ]
 const earnedBadges=badges.filter(b=>b.earned).length
+const SHORT_DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+const SHORT_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+function fmtShortDate(d){const dt=new Date(d+'T12:00:00Z');return SHORT_DAYS[dt.getUTCDay()]+', '+SHORT_MONTHS[dt.getUTCMonth()]+' '+dt.getUTCDate()}
+function fmtShortRange(aMs,bMs){const a=new Date(aMs),b=new Date(bMs);return SHORT_MONTHS[a.getUTCMonth()]+' '+a.getUTCDate()+' – '+SHORT_MONTHS[b.getUTCMonth()]+' '+b.getUTCDate()}
+const fmtDurShort=sec=>Math.floor(sec/3600)+'h '+String(Math.floor(sec/60)%60).padStart(2,'0')+'m'
+const topFiveKm=topRides.reduce((s,r)=>s+r.km,0)
+const topFiveShare=Math.round(topFiveKm/totalKm*100)
+const weekendKm=rides.filter(r=>{const d=new Date(r.date+'T12:00:00Z').getUTCDay();return d===0||d===6}).reduce((s,r)=>s+r.km,0)
+const weekKm=new Map(),weekRides=new Map()
+for(const r of rides){const k=weekStartMs(r.date);weekKm.set(k,(weekKm.get(k)||0)+r.km);weekRides.set(k,(weekRides.get(k)||0)+1)}
+let streakStart=activeWeekStarts[0],streakEnd=activeWeekStarts[0],bestRun=0,runStart=0
+for(let i=0;i<activeWeekStarts.length;i++){
+ if(i===0||activeWeekStarts[i]-activeWeekStarts[i-1]!==7*86400000)runStart=i
+ const len=i-runStart+1
+ if(len>bestRun){bestRun=len;streakStart=activeWeekStarts[runStart];streakEnd=activeWeekStarts[i]}
+}
+const streakKm=rides.filter(r=>{const w=weekStartMs(r.date);return w>=streakStart&&w<=streakEnd}).reduce((s,r)=>s+r.km,0)
+let bestWeekStart=activeWeekStarts[0],bestWeekKm=0
+for(const [k,v] of weekKm){if(v>bestWeekKm){bestWeekKm=v;bestWeekStart=k}}
+function firstRideOver(t){const r=sortedRides.find(r=>r.km>=t);return r?fmtShortDate(r.date):null}
+let km1000Date=null;{let acc=0;for(const r of sortedRides){acc+=r.km;if(acc>=1000){km1000Date=fmtShortDate(r.date);break}}}
+badges[0].sub=badges[0].earned?('earned '+firstRideOver(100)):null
+badges[1].sub=badges[1].earned?('earned '+firstRideOver(80)):null
+badges[2].sub=badges[2].earned?('earned '+firstRideOver(50)):null
+badges[3].sub=badges[3].earned?('reached '+km1000Date):null
+badges[4].sub=null
+badges[5].sub=badges[5].earned?fmtShortRange(streakStart,streakEnd+6*86400000):null
+badges[0].progress=Math.min(1,longest.km/100)
+badges[1].progress=Math.min(1,longest.km/80)
+badges[2].progress=Math.min(1,longest.km/50)
+badges[3].progress=Math.min(1,totalKm/1000)
+badges[4].progress=Math.min(1,ascent/fujiElevation)
+badges[5].progress=Math.min(1,longestStreak/2)
+const nextBadge=badges.find(b=>!b.earned)||null
 const chapters = ['cover','passport','distance','elevation','time','calories','speed','longest','top5','monthly','streak','badges','equipment']
 function drawWheel(x,y,r,progress){
  km.forEach((value,i)=>arc(x,y,r*(.19+i*.81/(km.length-1)),-tau/4+i*.138,tau*.92*value/longest.km*progress,r*.022,value===longest.km?paper:ink))
@@ -726,13 +760,13 @@ function draw(t){
   const y=470+i*200
   box(i===0?accent:ink,64,y,952,3)
   label(String(i+1),64,y+130,120,i===0?accent:ink,120)
-  label(fmtRideDate(ride.date),200,y+95,52)
-  label(timeLabel(ride.seconds),200,y+160,40,blue)
+  label(fmtShortDate(ride.date),200,y+95,52,ink,400)
+  label(fmtDurShort(ride.seconds)+' · '+(ride.avg||0).toFixed(1)+' km/h · '+number(ride.gain||0)+' m',200,y+160,40,blue,700)
   c.textAlign='right'
-  label(distance(ride.km)+' km',1016,y+130,84,i===0?accent:ink,400)
+  label(distance(ride.km)+' km',1016,y+130,76,i===0?accent:ink,400)
   c.textAlign='left'
  })
- line('Your longest '+topRides.length+(topRides.length===1?' ride':' rides')+' of the year.',1500,44)
+ line('Top five: '+distance(topFiveKm)+' km · '+topFiveShare+'% of your year.',1500,40)
  }else if(page===9){
  line('The shape of your year',285,83)
  const chartX=64,chartW=952,chartTop=480,chartH=760
@@ -751,31 +785,49 @@ function draw(t){
  line('You kept showing up',285,83)
  label(longestStreak+' weeks',64,520,170,accent)
  line('in a row, at your best',606,52)
- const dotD=30,gapX=18,gapY=26,perRow=12,dotX=64,dotY=880
+ label('Longest run: '+fmtShortRange(streakStart,streakEnd+6*86400000),64,700,40)
+ c.textAlign='right'
+ label(distance(streakKm)+' km',1016,700,40,accent,300)
+ c.textAlign='left'
+ const dotD=30,gapX=18,gapY=26,perRow=12,dotX=64,dotY=800
  allWeekStarts.forEach((t,i)=>{
   const cx=dotX+(i%perRow)*(dotD+gapX)+dotD/2,cy=dotY+Math.floor(i/perRow)*(dotD+gapY)+dotD/2
   c.beginPath();c.arc(cx,cy,dotD/2,0,tau);c.fillStyle=activeWeekSet.has(t)?accent:'#d7c6a9';c.fill()
  })
- c.beginPath();c.arc(dotX+15,dotY+2*dotD+2*gapY+60,dotD/2,0,tau);c.fillStyle=accent;c.fill()
- label('a week you rode',dotX+40,dotY+2*dotD+2*gapY+72,40)
- c.beginPath();c.arc(dotX+340,dotY+2*dotD+2*gapY+60,dotD/2,0,tau);c.fillStyle='#d7c6a9';c.fill()
- label('a week you rested',dotX+365,dotY+2*dotD+2*gapY+72,40)
- line(activeWeekStarts.length+' weeks with at least one ride · '+activeDays+' riding days',1500,44)
+ const legY=1000
+ c.beginPath();c.arc(dotX+15,legY,dotD/2,0,tau);c.fillStyle=accent;c.fill()
+ label('a week you rode',dotX+40,legY+12,36)
+ c.beginPath();c.arc(dotX+476,legY,dotD/2,0,tau);c.fillStyle='#d7c6a9';c.fill()
+ label('a week you rested',dotX+501,legY+12,36)
+ label('Best week: '+fmtShortRange(bestWeekStart,bestWeekStart+6*86400000),64,1150,40)
+ c.textAlign='right'
+ label(distance(bestWeekKm)+' km',1016,1150,40,accent,300)
+ c.textAlign='left'
+ line('Weekends carry '+Math.round(weekendKm/totalKm*100)+'% of your distance',1260,44,blue)
+ line(activeWeekStarts.length+' of '+allWeekStarts.length+' weeks · '+activeDays+' riding days',1420,44)
  }else if(page===11){
  line('Your badges',285,83)
  badges.forEach((b,i)=>{
   const col=i%2,row=Math.floor(i/2)
-  const x=64+col*492,y=470+row*330
+  const x=64+col*492,y=450+row*300
   const cx=x+80,cy=y+80
   if(b.earned){c.beginPath();c.arc(cx,cy,62,0,tau);c.fillStyle=accent;c.fill()}
   else arc(cx,cy,62,0,tau,4,ink)
   c.textAlign='center'
   label(b.key,cx,cy+16,42,b.earned?paper:ink,110)
   c.textAlign='left'
-  label(b.name,x+170,y+70,40)
-  label(b.detail,x+170,y+125,34,b.earned?ink:blue,270)
+  label(b.name,x+170,y+62,40,ink,280)
+  label(b.detail,x+170,y+112,34,b.earned?ink:blue,270)
+  if(b.earned&&b.sub)label(b.sub,x+170,y+158,32,blue,270)
+  else if(!b.earned){
+   box('#d7c6a9',x+170,y+146,270,12)
+   box(accent,x+170,y+146,Math.max(6,270*b.progress),12)
+   label(b.detail,x+170,y+190,32,blue,270)
+  }
  })
- line(earnedBadges+' of '+badges.length+' badges earned',1500,48)
+ line(earnedBadges+' of '+badges.length+' badges earned',1420,48)
+ if(nextBadge)line('Next up: '+nextBadge.name+' — '+nextBadge.detail,1520,40,blue)
+ else line('Every badge earned.',1520,40,blue)
  }else if(page===12){
   line('My ride kit',305,135)
   label(equipment.length+' '+(equipment.length===1?'item':'items'),64,407,74,accent)
@@ -815,10 +867,10 @@ function go(n){
   'Café stop. COROS estimated '+number(totalCalories)+' kcal, about '+Math.round(totalCalories/snacks[snackIndex].kcal)+' '+snacks[snackIndex].name.toLowerCase()+'.',
   'Fastest ride average: '+fastestAverage.toFixed(1)+' km/h. Recorded peak: '+recordedPeak.toFixed(1)+' km/h.',
   fmtRideDate(longest.date)+'. Your longest ride was '+distance(longest.km)+' km'+(route.length>1?', with an animated route map.':', no GPS track in this import.'),
-  'Your top five rides. Longest first: '+topRides.map(r=>fmtRideDate(r.date)+' '+distance(r.km)+' km').join(', ')+'.',
+  'Your top five rides. Longest first: '+topRides.map(r=>fmtRideDate(r.date)+' '+distance(r.km)+' km').join(', ')+'. Together '+distance(topFiveKm)+' km, '+topFiveShare+'% of your year.',
   'Month by month. Busiest was '+busiestMonth.label+' with '+Math.round(busiestMonth.km)+' km across '+busiestMonth.rides+' rides.',
-  'You kept showing up. Longest streak '+longestStreak+' weeks in a row, '+activeWeekStarts.length+' weeks with at least one ride, '+activeDays+' riding days.',
-  'Your badges. '+earnedBadges+' of '+badges.length+' earned.',
+  'You kept showing up. Longest streak '+longestStreak+' weeks in a row ('+fmtShortRange(streakStart,streakEnd+6*86400000)+', '+distance(streakKm)+' km), '+activeWeekStarts.length+' weeks with at least one ride, '+activeDays+' riding days. Best week '+fmtShortRange(bestWeekStart,bestWeekStart+6*86400000)+', '+distance(bestWeekKm)+' km.',
+  'Your badges. '+earnedBadges+' of '+badges.length+' earned.'+(nextBadge?' Next: '+nextBadge.name+', '+nextBadge.detail+'.':''),
   'My ride kit. '+equipment.length+' items.',
  ]
  canvas.setAttribute('aria-label',descriptions[page])
