@@ -42,8 +42,9 @@ a.kit-item:hover .kit-name,a.kit-item:focus-visible .kit-name{text-decoration:un
 .kit-field input,.kit-field select{width:100%;min-height:36px;font:inherit;padding:5px 8px;color:#2c3435;background:#fffaf0;border:1px solid #ab9e8d;border-radius:5px}
 .kit-field button{justify-self:end}
 #kit-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#language-toggle{position:absolute;top:3.75%;right:6%;min-height:26px;padding:2px 9px;font-size:max(11px,3.8cqw);z-index:4;background:#f6efe3;color:#2c3435;border-width:1px}
 </style>
-<main><canvas width="1080" height="1920" role="img" aria-live="polite"></canvas><div id="kit-display" hidden></div><div id="kit-status" role="status"></div><section></section><nav></nav></main>
+<main><canvas width="1080" height="1920" role="img" aria-live="polite"></canvas><div id="kit-display" hidden></div><div id="kit-status" role="status"></div><section></section><nav></nav><button id="language-toggle" type="button">中文</button></main>
 <dialog id="kit-editor" aria-labelledby="kit-editor-title">
  <form id="kit-form">
   <header><h2 id="kit-editor-title">Edit your ride kit</h2><button type="button" id="cancel-kit">Cancel</button></header>
@@ -54,6 +55,27 @@ a.kit-item:hover .kit-name,a.kit-item:focus-visible .kit-name{text-decoration:un
 <input type="file" id="ride-import" accept=".gpx,.tcx,.fit" multiple hidden>
 <script src="kit-share-photos.js"></script>
 <script>
+let language='en'
+try{if(localStorage.getItem('ride-wrapped-language')==='zh')language='zh'}catch{}
+const zh = {"Paused":"已暂停","Your imported rides":"你导入的骑行","Nothing leaves your device":"骑行数据仅在此设备处理","Your rider title":"你的骑行称号","Sunday Regular":"周日常客","Creature of Habit":"熟路常客","Passport Rider":"骑行旅行家","Comeback Rider":"回归骑士","Lunch Break Rider":"午休骑士","One More Hill":"再爬一座坡","Streak Keeper":"骑行全勤","The Long Way Home":"绕远回家","Ride Regular":"骑行常客","Your cycling passport":"骑行护照","Sample map — GPS place matching for imports is next.":"示例地图 · 暂不匹配导入地点","Selected places from your GPS tracks":"GPS 轨迹途经地点精选","Put all your rides end to end.":"把所有骑行连在一起","How far could that take you?":"这些里程能骑到哪里？","Time in the saddle":"骑行时间","2026 WINNER · TADEJ POGAČAR":"2026 环法冠军 · 塔德伊·波加查","of one Tour":"的环法赛程时间","at the winner’s time":"按冠军用时计算","The café stop":"咖啡补给站","COROS estimate":"COROS 估算","Croissants":"牛角包","Stroopwafels":"荷兰焦糖华夫饼","Whole pizzas":"整张披萨","Energy gels":"能量胶","Bitterballen":"荷兰炸肉丸","That’s a lot of crumbs in your jersey.":"骑行服里怕是要掉满面包屑。","Better put another pot of coffee on.":"再煮一壶咖啡吧。","Someone’s going to need a bigger oven.":"得换个大一点的烤箱了。","That’s a lot of sticky wrappers.":"能量胶的包装都能堆成山。","One for every kilometre, almost.":"差不多每公里一颗。","Your top speeds":"你的最快速度","FASTEST RIDE AVERAGE":"最快单次平均速度","RECORDED PEAK":"记录最高速度","Running chicken":"奔跑的鸡","Swimming penguin":"游泳的企鹅","Sprinting wombat":"冲刺的袋熊","Charging brown bear":"奔跑的棕熊","Racing greyhound":"竞速灵缇","Sprinting cheetah":"冲刺的猎豹","Your longest ride":"你的最长骑行","No GPS track in this import.":"这次导入没有 GPS 轨迹。","Import a .gpx file to see your route drawn here.":"导入 GPX 文件即可查看路线。","The day you broke 100 km":"突破百公里的那天","Your longest ride yet.":"迄今为止最长的一次骑行。","The hardest weekend":"爬升最多的周末","The hardest day":"爬升最多的一天","Your top five rides":"最长的五次骑行","Longest first":"按距离排序","The shape of your year":"每月骑行里程","One bar per month, from your first ride to your last.":"每根柱代表一个月，从第一次骑行到最后一次。","My ride kit":"我的骑行装备","That’s your 2026":"这就是你的 2026","Start = finish":"起点与终点重合","S Start · F Finish":"S 起点 · F 终点","NETHERLANDS":"荷兰","SPAIN":"西班牙","Amsterdam":"阿姆斯特丹","Barcelona":"巴塞罗那","Haarlem":"哈勒姆","Rotterdam":"鹿特丹","The Hague":"海牙","Netherlands":"荷兰","Spain":"西班牙","Mount Fuji":"富士山","MON":"周一","TUE":"周二","WED":"周三","THU":"周四","FRI":"周五","SAT":"周六","SUN":"周日","Back to sample data":"返回示例数据","Change snack ↻":"换个零食 ↻","Edit ride kit":"编辑装备","Share my ride kit":"分享装备","Make your own":"制作我的回顾","Previous page":"上一页","Next page":"下一页","Wrap my rides":"导入骑行数据","Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded":"导入 Strava、Garmin 或 COROS 的 GPX、TCX 或 FIT 文件。数据仅在浏览器内处理。","Share ↑":"分享 ↑","Replay route":"重播路线","Replay":"重播","Save poster ↓":"保存海报 ↓","Start my recap →":"开始回顾 →","Edit your ride kit":"编辑骑行装备","Cancel":"取消","Add item":"添加装备","Save kit":"保存装备","Remove item":"移除装备","Category":"类别","Item name":"装备名称","Product link (optional)":"商品链接（选填）","Bike":"自行车","Bike computer":"码表","Bottle":"水壶","Groupset":"变速套件","Wheelset":"轮组","Tyres":"外胎","Pedals":"脚踏","Saddle":"坐垫","Power meter":"功率计","Handlebar":"车把","Stem":"把立","Seatpost":"座管","Helmet":"头盔","Jersey":"骑行服","Shoes":"骑行鞋","Other":"其他","Front light":"前灯","Rear light":"尾灯","No rides found in those files. Try .gpx, .tcx or .fit from Strava, Garmin or COROS.":"没有找到骑行记录。请试试导入 GPX、TCX 或 FIT 文件。","Add the gear you rode with this year.":"添加今年使用的骑行装备。","No equipment added yet.":"尚未添加装备。","Preparing your ride kit card.":"正在生成装备卡片。","Ride kit card shared.":"已分享装备卡片。","Ride kit card downloaded.":"已下载装备卡片。","Could not create the ride kit card. Try again.":"无法生成装备卡片，请重试。","Try sharing again":"重新分享","Ride kit saved in this browser.":"装备已保存在此浏览器。","Ride kit updated for this visit. Browser storage is unavailable.":"装备仅在本次访问中更新。","Enter an http or https product link.":"请输入 http 或 https 商品链接。","Two days":"两天","One day":"一天"}
+const zhPatterns = [["^(\\d+) rides?$","$1 次骑行"],["^(\\d+) countries$","$1 个国家"],["^(\\d+) items?$","$1 件装备"],["^(\\d+) Sunday rides · (.+) km$","周日骑行 $1 次 · $2 公里"],["^(\\d+) rides on the same loop$","同一路线骑了 $1 次"],["^Ride starts near cities in (\\d+) countries$","从 $1 个国家的城市附近出发"],["^(\\d+) days off · 4 rides in 30 days$","休息 $1 天后，30 天内骑了 4 次"],["^(\\d+) weekday lunch rides · 75 min or less$","$1 次工作日午骑 · 不到或等于 75 分钟"],["^(.+) m climbed in one ride · (.+)× usual climbing per km$","单次爬升 $1 米 · 每公里爬升是平时的 $2 倍"],["^(\\d+) consecutive weeks with a ride$","连续骑行 $1 周"],["^(.+) km · (.+)× your median ride$","$1 公里 · 单次骑行距离中位数的 $2 倍"],["^(\\d+) riding days · (.+) km$","骑行 $1 天 · $2 公里"],["^BONUS · (.+)$","特别称号 · $1"],["^1,558 m climbed in 2 Alicante rides$","在阿利坎特骑了 2 次 · 爬升 1,558 米"],["^Weekends are (\\d+)% of your distance\\.$","周末骑行占总里程的 $1%。"],["^Up to (\\d+) km/h$","最高 $1 公里/小时"],["^(\\d+) kcal per serving$","每份 $1 千卡"],["^You’d make it with (\\d+) km to spare\\.$","抵达后还剩 $1 公里。"],["^That’s (\\d+)% of the way there\\.$","相当于这段距离的 $1%。"],["^(.+) is about (.+) km as the crow flies\\.$","到 $1 的直线距离约 $2 公里。"],["^Almost (.+)$","接近 $1 的高度"],["^Past (.+)$","超过 $1 的高度"],["^Total elevation gain · (\\d+) rides$","累计爬升 · $1 次骑行"],["^Just (.+) m shy\\.$","只差 $1 米。"],["^That’s (.+) of (.+)\\.$","相当于 $2 的 $1。"],["^That’s (.+)× (.+)\\.$","相当于 $2 的 $1 倍。"],["^(.+) stands (.+) m above sea level\\.$","$1 海拔 $2 米。"],["^That’s (.+)× your average ride\\.$","是你平均骑行距离的 $1 倍。"],["^Before that, your best was (.+) km\\.$","此前最长纪录为 $1 公里。"],["^(Two days|One day), (.+)% of your year’s climbing\\.$","$1贡献全年爬升的 $2%。"],["^At (.+) km/h — your usual is (.+)\\.$","平均速度 $1 公里/小时，平时是 $2。"],["^Top five: (.+) km · (.+)% of your year\\.$","最长五次共 $1 公里 · 占全年 $2%。"],["^Busiest: (.+) · (.+) km in (\\d+) rides?\\.$","最活跃：$1 · $3 次骑行，共 $2 公里。"],["^Longest (.+) km$","最长 $1 公里"],["^(.+) rides over 50 km · (.+) over 80 · (.+) over 100\\.$","超过 50 公里 $1 次 · 超过 80 公里 $2 次 · 超过 100 公里 $3 次"],["^≈(.+) kg CO₂ saved by riding instead of driving\\.$","比开车约少排放 $1 千克二氧化碳。"]]
+function tr(text){
+ if(language!=='zh'||typeof text!=='string')return text
+ if(Object.hasOwn(zh,text))return zh[text]
+ if(text.includes(' → '))return text.split(' → ').map(tr).join(' → ')
+ for(const [pattern,format] of zhPatterns){
+  const match=text.match(new RegExp(pattern))
+  if(match)return format.replace(/\$(\d+)/g,(_token,i)=>tr(match[i]))
+ }
+ return text
+}
+const languageToggle=document.querySelector('#language-toggle')
+languageToggle.onclick=()=>{
+ language=language==='en'?'zh':'en'
+ try{localStorage.setItem('ride-wrapped-language',language)}catch{}
+ go(page)
+}
+
 const destinations = [
  {country:'Netherlands', cities:[
   {name:'Amsterdam',point:[503,166],callout:[620,118],align:'left'},
@@ -91,6 +113,7 @@ let page=0,frame,routeProgress=0,importNote=''
 let autoTimer=null,autoPaused=false,autoMs=6000,autoEnabled=true
 const tau=2*Math.PI
 function label(s,x,y,size,color=ink,max=950,face='Avenir Next'){
+ s=tr(s)
  c.font='900 '+size+'px "'+face+'" ,sans-serif';c.fillStyle=color;c.fillText(s,x,y,max)
 }
 function arc(x,y,r,start,length,w,color){
@@ -406,7 +429,7 @@ async function makeKitCard(items){
  function text(value,x,y,size,color=ink,width=940){
   ctx.fillStyle=color
   ctx.font=`800 ${size}px "Avenir Next",sans-serif`
-  ctx.fillText(value,x,y,width)
+  ctx.fillText(tr(value),x,y,width)
  }
  ctx.fillStyle='#e6d9c8'
  ctx.fillRect(0,0,card.width,card.height)
@@ -487,7 +510,7 @@ function renderKit(){
  if(!equipment.length){
   const empty=document.createElement('p')
   empty.className='kit-empty'
-  empty.textContent='Add the gear you rode with this year.'
+  empty.textContent=tr('Add the gear you rode with this year.')
   kitDisplay.append(empty)
  }
  let accessoryCount=0
@@ -506,7 +529,7 @@ function renderKit(){
   if(url){row.href=url;row.target='_blank';row.rel='noopener noreferrer'}
   const category=document.createElement('span')
   category.className='kit-category'
-  category.textContent=item.category
+  category.textContent=tr(item.category)
   const name=document.createElement('strong')
   name.className='kit-name'
   name.textContent=item.name
@@ -527,7 +550,7 @@ function addGearField(item={category:'Other',name:'',url:''}){
  const row=document.createElement('fieldset')
  row.className='kit-field'
  const category=document.createElement('select')
- for(const option of gearCategories)category.add(new Option(option,option))
+ for(const option of gearCategories)category.add(new Option(tr(option),option))
  category.value=item.category
  const name=document.createElement('input')
  name.value=item.name
@@ -540,7 +563,7 @@ function addGearField(item={category:'Other',name:'',url:''}){
  url.addEventListener('input',()=>url.setCustomValidity(''))
  function field(title,input){
   const label=document.createElement('label')
-  label.append(title,input)
+  label.append(tr(title),input)
   row.append(label)
  }
  field('Category',category)
@@ -548,7 +571,7 @@ function addGearField(item={category:'Other',name:'',url:''}){
  field('Product link (optional)',url)
  const remove=document.createElement('button')
  remove.type='button'
- remove.textContent='Remove item'
+ remove.textContent=tr('Remove item')
  remove.addEventListener('click',()=>row.remove())
  row.append(remove)
  kitFields.append(row)
@@ -596,6 +619,7 @@ document.querySelector('#kit-form').onsubmit=event=>{
 
 function fmtRideDate(dateStr){
  const d=new Date(dateStr+'T12:00:00Z')
+ if(language==='zh')return new Intl.DateTimeFormat('zh-CN',{timeZone:'UTC',month:'long',day:'numeric',weekday:'long'}).format(d)
  return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()]+', '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getUTCMonth()]+' '+d.getUTCDate()
 }
 function formatRange(list){
@@ -604,21 +628,72 @@ function formatRange(list){
  const sorted=[...list].map(r=>r.date).sort()
  return f(sorted[0])+' – '+f(sorted[sorted.length-1])+', '+new Date(sorted[sorted.length-1]+'T12:00:00Z').getUTCFullYear()
 }
-function computeRiderTitle(list){
- const total=list.reduce((s,r)=>s+r.km,0)
- const byDay={}
- for(const r of list){
-  const day=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(r.date+'T12:00:00Z').getUTCDay()]
-  byDay[day]=byDay[day]||{count:0,km:0};byDay[day].count++;byDay[day].km+=r.km
+function computeRiderTitle(list,evidence={}){
+ const sum=(rows,key)=>rows.reduce((n,r)=>n+(r[key]||0),0)
+ const day=r=>new Date(r.date+'T12:00:00Z').getUTCDay()
+ const sundays=list.filter(r=>day(r)===0)
+ const sundayKm=sum(sundays,'km')
+ if(sundays.length>=4&&sundayKm/sum(list,'km')>=.4)
+  return {title:'Sunday Regular',sub:sundays.length+' Sunday rides · '+distance(sundayKm)+' km'}
+ if(evidence.loopCount>=4)return {title:'Creature of Habit',sub:evidence.loopCount+' rides on the same loop'}
+ if(evidence.countries>=2)return {title:'Passport Rider',sub:'Ride starts near cities in '+evidence.countries+' countries'}
+ const dates=list.map(r=>Date.parse(r.date+'T00:00:00Z')).sort((a,b)=>a-b)
+ const dayMs=86400000
+ for(let i=1;i+3<dates.length;i++){
+  const gap=Math.round((dates[i]-dates[i-1])/dayMs)
+  if(gap>=30&&dates[i+3]-dates[i]<=30*dayMs)
+   return {title:'Comeback Rider',sub:gap+' days off · 4 rides in 30 days'}
  }
- const days=Object.entries(byDay).sort((a,b)=>b[1].km-a[1].km)
- const [topDay,top]=days[0]||[]
- if(list.length>=10&&top&&top.count>=4&&top.km/total>=0.4)return {title:topDay+' Rider',sub:top.count+' '+topDay+'s · '+distance(top.km)+' km'}
- const weekendKm=(byDay.Saturday?.km||0)+(byDay.Sunday?.km||0)
- if(list.length>=10&&weekendKm/total>=0.65)return {title:'Weekend Rider',sub:'Weekends · '+distance(weekendKm)+' km'}
- return {title:list.length+' riding days',sub:list.length+' rides'}
+ const weekdays=list.filter(r=>day(r)>0&&day(r)<6&&Number.isInteger(r.startHour))
+ const lunch=weekdays.filter(r=>r.startHour>=11&&r.startHour<14&&r.seconds<=4500).length
+ if(weekdays.length>=4&&lunch/ weekdays.length>.5)return {title:'Lunch Break Rider',sub:lunch+' weekday lunch rides · 75 min or less'}
+ const rated=list.filter(r=>r.km>=10&&r.gain>0).sort((a,b)=>a.gain/a.km-b.gain/b.km)
+ const median=values=>(values[(values.length-1)>>1]+values[values.length>>1])/2
+ if(rated.length>=4){
+  const high=rated.at(-1),ratio=high.gain/high.km/median(rated.map(r=>r.gain/r.km))
+  if(high.gain>=200&&ratio>=2)return {title:'One More Hill',sub:number(high.gain)+' m climbed in one ride · '+ratio.toFixed(1)+'× usual climbing per km'}
+ }
+ const weekMs=7*dayMs
+ const weeks=[...new Set(dates.map(t=>Math.floor((t+3*dayMs)/weekMs)))]
+ let streak=0,best=0
+ for(let i=0;i<weeks.length;i++){streak=i&&weeks[i]-weeks[i-1]===1?streak+1:1;best=Math.max(best,streak)}
+ if(best>=8)return {title:'Streak Keeper',sub:best+' consecutive weeks with a ride'}
+ const distances=list.map(r=>r.km).sort((a,b)=>a-b)
+ const far=distances.at(-1),ratio=far/median(distances)
+ if(list.length>=4&&far>=40&&ratio>=2)return {title:'The Long Way Home',sub:distance(far)+' km · '+ratio.toFixed(1)+'× your median ride'}
+ return {title:'Ride Regular',sub:new Set(list.map(r=>r.date)).size+' riding days · '+distance(sum(list,'km'))+' km'}
 }
-const riderTitleInfo=computeRiderTitle(rides)
+const riderTitleInfo=computeRiderTitle(rides,savedImport?.titleEvidence)
+const riderBonus=importedActive?null:{title:'One More Hill',sub:'1,558 m climbed in 2 Alicante rides'}
+
+function calculateTitleEvidence(tracks){
+ const countries=new Set(),loops=[]
+ for(const {points,km} of tracks){
+  if(points.length<2)continue
+  const [lat,lon]=points[0],city=nearestCity(lat,lon)
+  const nearestOther=CITIES.reduce((best,c)=>c[1]===city.country?best:Math.min(best,haversineKm(lat,lon,c[2],c[3])),Infinity)
+  const near=haversineKm(lat,lon,city.lat,city.lng)
+  if(near<=40&&nearestOther-near>=50)countries.add(city.country)
+  const end=points.at(-1)
+  if(km<5||haversineKm(lat,lon,...end)>1)continue
+  const samples=[]
+  let traveled=0
+  for(let i=1;i<points.length&&samples.length<7;i++){
+   const step=haversineKm(...points[i-1],...points[i])
+   if(!step)continue
+   while(samples.length<7&&traveled+step>=km*(samples.length+1)/8){
+    const t=(km*(samples.length+1)/8-traveled)/step
+    samples.push(points[i-1].map((v,j)=>v+(points[i][j]-v)*t))
+   }
+   traveled+=step
+  }
+  if(samples.length!==7)continue
+  const loop=loops.find(g=>Math.abs(km-g.km)/g.km<=.12&&haversineKm(lat,lon,...g.start)<=1&&samples.every((point,i)=>haversineKm(...point,...g.samples[i])<=.8))
+  if(loop)loop.count++
+  else loops.push({km,start:[lat,lon],samples,count:1})
+ }
+ return {countries:countries.size,loopCount:Math.max(0,...loops.map(g=>g.count))}
+}
 // === NEW PAGES: top 5, monthly rhythm, streak (all computed from rides) ===
 const topRides=[...rides].sort((a,b)=>b.km-a.km).slice(0,5)
 const MONTH_NAMES=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
@@ -744,7 +819,8 @@ function draw(t){
  }
  c.globalAlpha=1
  const line=(s,y,size=54)=>label(s,64,y,size)
- line('RIDE  /  2026                                          '+String(page+1).padStart(2,'0')+' — '+String(chapters.length).padStart(2,'0'),135,38)
+ line('RIDE  /  2026',135,38)
+ label(String(page+1).padStart(2,'0')+' — '+String(chapters.length).padStart(2,'0'),520,135,38)
  if(autoPaused){c.textAlign='right';label('Paused',1016,200,30,accent);c.textAlign='left'}
  if(page===0){
  drawWheel(540,994,400,t);line('RIDE',370,285);line('WRAPPED',570,204)
@@ -762,7 +838,10 @@ function draw(t){
   if(km)label(String(Math.round(km)),x,baseY-h-24,36,ink,110)
   label(weekDays[i],x,baseY+52,36,ink,110)
  })
- line('Weekends are '+weekendShare+'% of your distance.',1400,48)
+ if(riderBonus){
+  label('BONUS · '+riderBonus.title,64,1460,64,accent)
+  line(riderBonus.sub,1550,48)
+ }else line('Weekends are '+weekendShare+'% of your distance.',1400,48)
  }else if(page===2){
  line('Your cycling passport',285,83)
  label(importedActive?rides.length+' rides':destinations.length+' countries',64,520,152,accent)
@@ -932,12 +1011,19 @@ canvas.addEventListener('pointerup',e=>{
  }
 })
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(autoTimer);else scheduleAuto()})
-function button(parent,s,f,title,cls){let b=document.createElement('button');b.textContent=s;b.onclick=f;if(title){b.title=title;b.setAttribute('aria-label',title)}if(cls)b.className=cls;parent.append(b)}
+function button(parent,s,f,title,cls){let b=document.createElement('button');b.textContent=tr(s);b.onclick=f;if(title){b.title=tr(title);b.setAttribute('aria-label',tr(title))}if(cls)b.className=cls;parent.append(b)}
 function go(n){
+ document.documentElement.lang=language==='zh'?'zh-CN':'en'
+ languageToggle.textContent=language==='zh'?'English':'中文'
+ languageToggle.setAttribute('aria-label',language==='zh'?'Switch to English':'切换到中文')
+ document.querySelector('#kit-editor-title').textContent=tr('Edit your ride kit')
+ document.querySelector('#cancel-kit').textContent=tr('Cancel')
+ document.querySelector('#add-gear').textContent=tr('Add item')
+ document.querySelector('#kit-form button[type=submit]').textContent=tr('Save kit')
  page=Math.max(0,Math.min(chapters.length-1,n));nav.replaceChildren();quiz.replaceChildren()
  const descriptions = [
   'Ride Wrapped 2026 through December 21. '+rides.length+' rides across two countries. Use the Wrap my rides button to make your own from your .gpx, .tcx or .fit files — nothing is uploaded.',
-  riderTitleInfo.title+'. Your week in shape: Sundays '+distance(dayKm[6])+' km across '+dayRides[6]+' rides, Saturdays '+distance(dayKm[5])+' km across '+dayRides[5]+' rides. Weekends are '+weekendShare+'% of your distance.',
+  riderTitleInfo.title+'. '+riderTitleInfo.sub+'. '+(riderBonus?riderBonus.title+'. '+riderBonus.sub+'. ':'')+'Your week in shape: Sundays '+distance(dayKm[6])+' km across '+dayRides[6]+' rides, Saturdays '+distance(dayKm[5])+' km across '+dayRides[5]+' rides. Weekends are '+weekendShare+'% of your distance.',
   'Cycling passport. '+destinations.map(({country,cities})=>country+': '+cities.map(city=>city.name).join(', ')).join('. ')+'.',
   distance(totalKm)+' km. '+(totalKm>=destCity.dist?('Enough to reach '+destCity.name+' from '+homeCity.name+' as the crow flies, with about '+Math.round(totalKm-destCity.dist)+' km to spare.'):('That is '+Math.round(totalKm/destCity.dist*100)+'% of the way from '+homeCity.name+' to '+destCity.name+' as the crow flies.')),
   number(ascent)+' metres of cumulative climbing, '+(ascent>=peakInfo.elev?((ascent/peakInfo.elev).toFixed(1)+' times '+peakInfo.name+'’s '+number(peakInfo.elev)+' metres.'):((peakInfo.elev-ascent)+' metres shy of '+peakInfo.name+' ('+number(peakInfo.elev)+' m).'))+(countryLine?' '+countryLine:''),
@@ -952,23 +1038,23 @@ function go(n){
   'My ride kit. '+equipment.length+' items.',
   'That’s your 2026. '+riderTitleInfo.title+'. '+distance(totalKm)+' km across '+rides.length+' rides, longest '+distance(longest.km)+' km. About '+co2Kg+' kg of CO₂ saved by riding instead of driving (estimate).',
  ]
- canvas.setAttribute('aria-label',descriptions[page])
+ const zhDescriptions=['Ride Wrapped 骑行回顾',tr(riderTitleInfo.title)+'。'+tr(riderTitleInfo.sub)+(riderBonus?'。'+tr(riderBonus.title)+'。'+tr(riderBonus.sub):''),'骑行护照','骑行距离 '+distance(totalKm)+' 公里','累计爬升 '+number(ascent)+' 米','骑行时间 '+timeLabel(totalSeconds),'咖啡补给站','你的最快速度','你的最长骑行 '+distance(longest.km)+' 公里',tr(story1.title),tr(story2.title),'最长的五次骑行','每月骑行里程','我的骑行装备','这就是你的 2026']
+ canvas.setAttribute('aria-label',language==='zh'?zhDescriptions[page]:descriptions[page])
  kitDisplay.hidden=page!==13
  if(page===13)renderKit()
- quiz.className=page===13?'kit-action':[6,8,14].includes(page)?'chapter-action':''
+ quiz.className=page===13?'kit-action':[6,8].includes(page)?'chapter-action':''
  if(page===0){
   if(importedActive)button(quiz,'Back to sample data',clearRideImport)
  }
  if(page===6)button(quiz,'Change snack ↻',()=>{
   snackIndex=(snackIndex+1)%snacks.length
-  go(5)
+  go(6)
   quiz.firstChild.focus({preventScroll:true})
  })
  if(page===13){
   button(quiz,'Edit ride kit',openKitEditor)
   button(quiz,'Share my ride kit',shareRideKit)
  }
- if(page===14)button(quiz,'Make your own',openRideImport)
  if(page)button(nav,'←',()=>go(page-1),'Previous page','nav-arrow')
  if(page===0)button(nav,'Wrap my rides',openRideImport,'Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded')
  if(page!==0&&page!==chapters.length-1&&chapters[page]!=='equipment')button(nav,'Share ↑',sharePage)
@@ -1011,6 +1097,9 @@ function elevationGain(elevations,noiseM){
  for(let i=1;i<elevations.length;i++){const d=elevations[i]-elevations[i-1];if(d>(noiseM||0))gain+=d}
  return gain
 }
+function hourInTimezone(time,timeZone){
+ return Number(new Intl.DateTimeFormat('en-GB',{timeZone,hour:'2-digit',hourCycle:'h23'}).format(new Date(time)))
+}
 function dateInTimezone(isoString,timeZone){
  const d=new Date(isoString)
  if(isNaN(d))return null
@@ -1050,7 +1139,7 @@ function parseGpx(xmlText,opts){
   const seconds=Math.round((pts[pts.length-1].time-pts[0].time)/1000)
   if(seconds<=0||km<=0){skipped.push({reason:'GPX 没有有效的时间或距离'});continue}
   const eles=pts.map(p=>p.ele).filter(e=>e!==null)
-  const ride={date:dateInTimezone(pts[0].time.toISOString(),opts.timeZone),km:+km.toFixed(2),seconds,kcal:Math.round(km*KCAL_PER_KM),gain:eles.length>1?Math.round(elevationGain(eles,1)):0,avg:+(km/(seconds/3600)).toFixed(1),peak:+peakKmh.toFixed(1),_flags:['kcal-estimated','peak-approximate']}
+  const ride={date:dateInTimezone(pts[0].time.toISOString(),opts.timeZone),startHour:hourInTimezone(pts[0].time.toISOString(),opts.timeZone),km:+km.toFixed(2),seconds,kcal:Math.round(km*KCAL_PER_KM),gain:eles.length>1?Math.round(elevationGain(eles,1)):0,avg:+(km/(seconds/3600)).toFixed(1),peak:+peakKmh.toFixed(1),_flags:['kcal-estimated','peak-approximate']}
   rides.push(ride)
   tracks.push({date:ride.date,km:ride.km,points:pts.map(p=>[p.lat,p.lon])})
  }
@@ -1081,7 +1170,7 @@ function parseTcx(xmlText,opts){
   }
   if(!startTime||meters<=0||seconds<=0){skipped.push({reason:'TCX 缺少开始时间、距离或时长'});continue}
   const km=meters/1000
-  const ride={date:dateInTimezone(startTime,opts.timeZone),km:+km.toFixed(2),seconds:Math.round(seconds),kcal:Math.round(kcal),gain:eles.length>1?Math.round(elevationGain(eles,1)):0,avg:+(km/(seconds/3600)).toFixed(1),peak:peakMs>0?+(peakMs*3.6).toFixed(1):null,_flags:[]}
+  const ride={date:dateInTimezone(startTime,opts.timeZone),startHour:hourInTimezone(startTime,opts.timeZone),km:+km.toFixed(2),seconds:Math.round(seconds),kcal:Math.round(kcal),gain:eles.length>1?Math.round(elevationGain(eles,1)):0,avg:+(km/(seconds/3600)).toFixed(1),peak:peakMs>0?+(peakMs*3.6).toFixed(1):null,_flags:[]}
   rides.push(ride)
   if(pts.length>1)tracks.push({date:ride.date,km:ride.km,points:pts})
  }
@@ -1305,7 +1394,7 @@ function parseFit(buffer, opts) {
     const peakMs = s[table.max] !== undefined ? s[table.max] / 1000 : s[table.emax] !== undefined ? s[table.emax] / 1000 : undefined
     const peak = peakMs !== undefined ? +(peakMs * 3.6).toFixed(1) : peakFromRecords(inRange)
     const ride = {
-      date: dateInTimezone(new Date(startUnix * 1000).toISOString(), timeZone),
+      date: dateInTimezone(new Date(startUnix * 1000).toISOString(), timeZone),startHour:hourInTimezone(new Date(startUnix * 1000).toISOString(), timeZone),
       km: +km.toFixed(2), seconds,
       kcal, gain,
       avg: +(km / (seconds / 3600)).toFixed(1),
@@ -1347,7 +1436,7 @@ function parseFit(buffer, opts) {
       }
       if (seconds > 0 && km !== null && km > 0) {
         const ride = {
-          date: dateInTimezone(new Date((timed[0].t + FIT_EPOCH) * 1000).toISOString(), timeZone),
+          date: dateInTimezone(new Date((timed[0].t + FIT_EPOCH) * 1000).toISOString(), timeZone),startHour:hourInTimezone(new Date((timed[0].t + FIT_EPOCH) * 1000).toISOString(), timeZone),
           km: +km.toFixed(2), seconds,
           kcal: Math.round(km * KCAL_PER_KM), gain: gainFromRecords(timed),
           avg: +(km / (seconds / 3600)).toFixed(1),
@@ -1397,7 +1486,7 @@ async function handleRideImport(fileList){
  const track=tracks.filter(t=>t.date===longestRide.date).sort((a,b)=>Math.abs(a.km-longestRide.km)-Math.abs(b.km-longestRide.km))[0]
  const starts=tracks.filter(t=>t.points&&t.points.length).map(t=>t.points[0])
  try{
-  localStorage.setItem(IMPORT_KEY,JSON.stringify({rides:deduped.map(publicRide),track:track?projectTrack(track.points):null,starts,savedAt:new Date().toISOString()}))
+  localStorage.setItem(IMPORT_KEY,JSON.stringify({rides:deduped.map(publicRide),track:track?projectTrack(track.points):null,starts,titleEvidence:calculateTitleEvidence(tracks.filter((track,index)=>tracks.findIndex(t=>t.date===track.date&&t.km===track.km)===index)),savedAt:new Date().toISOString()}))
  }catch{}
  location.reload()
 }

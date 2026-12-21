@@ -144,3 +144,11 @@ Use the [COROS bulk export instructions](https://support.coros.com/hc/en-us/arti
 | Annual edition | Offline HTML and share poster | Cover January 1 through December 31, 2026. Resolve duplicates, recalculate the title, and inspect the exported file for private data. |
 
 Until the year is complete, label the recap with the export cutoff. Refresh it after December 31 before calling it the full 2026 edition. Music, video exports, friend comparisons, and live account sync can wait until the core story works with a full year of rides.
+
+## Rider titles and language
+
+The recap chooses one main title from qualifying ride patterns. The title page includes the statistic behind it. The preloaded demo keeps Sunday Regular and adds One More Hill for the two Alicante rides. GPS-based titles use local route similarity or approximate countries of ride starts. The lunch title requires local start times in the original ride files. For an older saved import, importing the ride files again enables those additional comparisons.
+
+The English/中文 switch saves the visitor’s preference locally. Product names and place names without a Chinese label retain their original spelling.
+
+The distance comparison runs without AI. It picks a starting city near the imported GPS start points, then compares total ride distance with straight-line distances to cities in a bundled list. Imports without GPS use Amsterdam as the reference city.
