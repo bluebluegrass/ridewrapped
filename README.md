@@ -12,7 +12,7 @@ That’s how this edition earned its title, **Sunday Rider**.
 
 In about a minute, help the rider remember one day on the bike, discover a habit they might have missed, and leave with a poster worth sending to a friend.
 
-The working prototype has twelve screens, replay controls, and a downloadable 1080 × 1920 PNG. Three pages were added in December from the existing ride data: top five rides, a month-by-month chart, and the longest weekly streak. A badges page was added at the same time and removed again the same day. This edition uses a December 21 snapshot from the COROS MCP. The recap runs offline with the verified figures embedded. Since Dec 21, preview.html also imports .gpx / .tcx / .fit files locally in the browser (no login, no upload): imported rides replace the sample data, all nine screens recompute, and the longest ride's GPS track is drawn when the file has one. FIT is parsed from the binary format directly, so COROS bulk exports and Strava bulk exports work too (.fit.gz needs unzipping first).
+The working prototype has twelve screens, replay controls, and a downloadable 1080 × 1920 PNG. Three pages were added in December from the existing ride data: top five rides, a month-by-month chart, and the longest weekly streak. A badges page was added at the same time and removed again the same day. This edition uses a December 21 snapshot from the COROS MCP. The recap runs offline with the verified figures embedded. Since Dec 21, preview.html also imports .gpx / .tcx / .fit files locally in the browser (no login, no upload): imported rides replace the sample data, all twelve screens recompute, and the longest ride's GPS track is drawn when the file has one. The distance and elevation comparisons are location-aware: the rider's home city is detected from the GPS start points of the imported rides (nearest city in a bundled Natural Earth-derived list of 1,039 places, no AI, no upload), and the comparison city and mountain are picked to match the rider's own totals — Amsterdam → Barcelona and Mount Fuji are what the sample data produces. With no GPS in the import, the sample's Amsterdam comparisons are kept. FIT is parsed from the binary format directly, so COROS bulk exports and Strava bulk exports work too (.fit.gz needs unzipping first).
 
 ## What to borrow from Spotify Wrapped
 
@@ -131,7 +131,7 @@ Use the [COROS bulk export instructions](https://support.coros.com/hc/en-us/arti
 | Stage | Deliverable | Acceptance criteria |
 |---|---|---|
 | Prototype · ready | preview.html, local map and bike images, and poster.png | Twelve screens, equipment editing, navigation, replay, and portrait PNG download |
-| Data import | In-browser GPX/TCX/FIT import in preview.html (local, no login) | Imported rides replace the sample data and all nine screens recompute. A reconciliation report is still to do. |
+| Data import | In-browser GPX/TCX/FIT import in preview.html (local, no login) | Imported rides replace the sample data and all twelve screens recompute. A reconciliation report is still to do. |
 | Mobile release | Adaptive templates, optional photos, swipe controls, text transcript | Test on Safari and Chrome phones. Check long numbers, skips, back navigation, offline replay, and a long-press fallback for saving. |
 | Annual edition | Offline HTML and share poster | Cover January 1 through December 31, 2026. Resolve duplicates, recalculate the title, and inspect the exported file for private data. |
 
