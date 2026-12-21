@@ -105,7 +105,7 @@ const totalSeconds=rides.reduce((sum,ride)=>sum+ride.seconds,0)
 const tourWinningSeconds = 73*3600+56*60+26
 const tourFraction = totalSeconds/tourWinningSeconds
 const tourWinnerPhoto=new Image()
-tourWinnerPhoto.onload=()=>{if(page===6)draw(1)}
+tourWinnerPhoto.onload=()=>{if(page===5)draw(1)}
 tourWinnerPhoto.src='tour-2026-pogacar.webp'
 
 function drawTourTime(progress){
@@ -184,7 +184,7 @@ const speedComparisons=[
 ]
 for(const row of speedComparisons){
  row.photo=new Image()
- row.photo.onload=()=>{if(page===8)draw(1)}
+ row.photo.onload=()=>{if(page===7)draw(1)}
  row.photo.src=row.file
 }
 
@@ -210,7 +210,7 @@ function drawSpeed(){
 }
 const route = savedTrack || [[131.4,55.0],[127.3,63.5],[129.2,68.1],[118.0,83.4],[115.9,96.1],[119.2,102.9],[112.4,129.9],[113.6,136.4],[112.7,146.9],[106.0,148.3],[112.5,146.8],[112.7,142.4],[114.6,153.2],[136.0,146.4],[139.2,153.0],[144.1,176.5],[162.5,172.0],[161.2,167.1],[164.0,164.8],[166.6,165.1],[197.7,142.3],[211.2,137.4],[207.0,133.3],[207.8,131.6],[213.6,135.0],[210.9,133.6],[212.1,131.8],[219.8,131.0],[221.5,134.0],[261.5,136.6],[270.3,142.5],[272.2,139.9],[278.7,141.8],[276.4,144.0],[277.4,145.5],[284.6,138.3],[293.1,139.0],[321.9,162.3],[350.7,183.1],[359.8,185.8],[371.8,184.1],[390.8,190.6],[395.7,193.9],[402.1,200.4],[401.0,207.8],[394.3,212.7],[403.1,217.8],[403.3,223.6],[466.3,225.7],[499.3,233.4],[500.8,236.8],[504.7,236.6],[562.3,272.0],[565.2,271.2],[685.1,344.5],[686.7,341.1],[691.2,340.9],[694.1,337.0],[696.5,336.7],[696.6,327.6],[699.3,323.9],[704.7,326.7],[711.0,332.7],[720.1,347.9],[723.0,346.6],[724.8,348.0],[745.3,347.7],[750.5,343.8],[745.1,334.1],[744.0,329.0],[772.1,318.4],[780.1,321.0],[794.8,322.3],[796.1,312.2],[802.7,305.2],[820.8,301.9],[837.2,302.7],[839.3,318.4],[833.5,320.7],[831.6,324.2],[833.3,349.4],[829.4,361.0],[824.3,367.3],[827.3,368.9],[834.8,369.0],[836.1,374.5],[843.0,373.7],[845.9,382.7],[839.9,396.7],[834.9,401.8],[831.2,417.4],[829.1,432.6],[830.6,442.1],[829.2,457.3],[825.0,472.8],[824.3,483.1],[823.8,482.0],[825.8,488.5],[822.2,490.0],[820.4,493.8],[814.8,494.7],[812.2,497.0],[798.4,515.5],[790.9,523.0],[788.6,528.0],[789.7,525.4],[791.5,530.4],[795.9,532.2],[802.4,543.2],[815.5,559.6],[826.8,566.0],[833.4,562.4],[835.5,562.7],[834.9,567.9],[836.3,568.7],[830.0,568.7],[821.0,566.0],[822.3,569.1],[821.3,579.8],[823.1,600.9],[814.4,614.4],[823.6,615.0],[810.9,664.9],[793.4,699.1],[781.2,680.4],[771.3,690.3],[757.2,697.6],[771.7,740.2],[763.2,756.0],[765.0,762.3],[751.7,765.0],[726.1,762.4],[724.7,735.4],[729.8,699.1],[708.4,697.3],[705.7,693.4],[695.8,686.9],[698.5,679.2],[702.6,673.3],[715.4,678.2],[716.7,677.4],[718.6,670.5],[725.4,666.1],[730.8,652.9],[728.2,648.0],[708.5,646.1],[697.3,647.6],[687.4,644.8],[670.5,635.8],[659.3,620.5],[658.4,618.1],[659.9,617.2],[671.4,614.9],[671.2,607.8],[675.6,603.5],[676.2,599.6],[670.9,590.1],[658.6,575.1],[649.8,559.4],[651.6,536.1],[646.8,527.3],[652.1,524.1],[660.6,524.4],[664.2,519.8],[675.7,516.4],[681.1,518.8],[686.7,517.0],[670.3,498.5],[682.5,477.9],[682.0,481.2],[686.5,483.6],[696.0,507.6],[718.8,502.3],[722.0,500.1],[718.6,485.3],[718.7,472.1],[730.2,464.4],[737.5,462.1],[739.8,463.4],[759.4,456.4],[761.3,458.2],[762.4,463.2],[768.6,467.5],[770.8,466.1],[780.2,455.7],[777.6,453.6],[778.0,451.3],[782.9,447.8],[774.0,443.4],[755.0,427.4],[758.5,422.0],[764.8,404.2],[767.3,401.3],[760.3,397.3],[757.5,393.2],[738.2,392.8],[731.0,396.5],[703.9,364.6],[703.7,356.3],[698.7,354.8],[694.2,349.7],[689.0,352.9],[685.0,349.4],[686.7,341.1],[685.8,337.8],[679.7,329.1],[668.9,318.9],[668.0,314.1],[662.1,311.9],[655.5,312.4],[649.5,299.7],[653.5,292.3],[646.3,287.1],[637.5,272.0],[634.9,270.6],[622.0,252.7],[614.3,258.8],[609.9,254.1],[606.1,255.5],[603.0,251.6],[594.3,247.8],[585.1,236.1],[568.1,222.0],[558.6,211.4],[547.3,203.1],[538.2,202.9],[523.2,214.0],[507.8,237.2],[504.6,235.3],[503.0,231.6],[497.1,233.7],[488.0,230.3],[466.8,225.8],[366.3,223.2],[360.1,221.3],[357.5,213.8],[352.0,213.2],[341.8,215.4],[331.7,209.5],[326.3,203.2],[320.5,199.8],[320.8,197.5],[324.8,194.8],[337.8,200.5],[343.1,199.1],[346.9,195.6],[290.0,146.4],[268.7,138.8],[267.0,140.3],[261.4,136.6],[221.2,133.9],[218.0,120.3],[217.9,98.1],[216.0,97.1],[215.5,79.4],[196.0,73.8],[146.0,63.8],[131.6,55.1]]
 const routeMap=new Image()
-routeMap.onload=()=>{if(page===9)draw(routeProgress)}
+routeMap.onload=()=>{if(page===8)draw(routeProgress)}
 routeMap.src='longest-ride-map.webp'
 const usingSampleRoute=!savedTrack
 const routeDistances=[0]
@@ -699,7 +699,6 @@ for(const r of rides){const d=new Date(r.date+'T12:00:00Z').getUTCDay();const i=
 const maxDayKm=Math.max(...dayKm)
 const weekendShare=Math.round(weekendKm/totalKm*100)
 const steepest=rides.reduce((a,b)=>b.gain>a.gain?b:a)
-const steepestShare=Math.round(steepest.gain/ascent*100)
 const avgKm=totalKm/rides.length
 const countOver50=rides.filter(r=>r.km>=50).length,countOver80=rides.filter(r=>r.km>=80).length,countOver100=rides.filter(r=>r.km>=100).length
 const co2Kg=Math.round(totalKm*0.12/10)*10
@@ -742,12 +741,12 @@ const story3={
  line1:spanMonths<=6?('Your whole year happened in '+spanMonths+' months.'):('From your first ride to your last.'),
  line2:distance(totalKm)+' km in '+spanDays+' days.'
 }
-const chapters = ['cover','title','passport','distance','elevation','steepest','time','calories','speed','longest','moments','top5','monthly','equipment','closing']
+const chapters = ['cover','title','passport','distance','elevation','time','calories','speed','longest','moments','top5','monthly','equipment','closing']
 function drawWheel(x,y,r,progress){
  km.forEach((value,i)=>arc(x,y,r*(.19+i*.81/(km.length-1)),-tau/4+i*.138,tau*.92*value/longest.km*progress,r*.022,value===longest.km?paper:ink))
 }
 function draw(t){
- const bg=['#e6d4c8',mint,paper,mint,paper,'#dddce5','#e9dcc0',snacks[snackIndex].background,'#dddce5',paper,mint,'#e6d9c8',mint,'#e6d9c8','#e6d4c8'][page]
+ const bg=['#e6d4c8',mint,paper,mint,paper,'#e9dcc0',snacks[snackIndex].background,'#dddce5',paper,mint,'#e6d9c8',mint,'#e6d9c8','#e6d4c8'][page]
  box(bg,0,0,1080,1920)
  for(let i=0;i<chapters.length;i++){
   c.globalAlpha=i<=page?1:.22
@@ -826,27 +825,19 @@ function draw(t){
  label(ascent>=peakInfo.elev?'That’s '+(ascent/peakInfo.elev).toFixed(1)+'× '+peakInfo.name+'.':(ascent/peakInfo.elev>=0.8?'Just '+number(peakInfo.elev-ascent)+' m shy.':'That’s '+Math.round(ascent/peakInfo.elev*100)+'% of '+peakInfo.name+'.'),64,1507,98,accent)
  line(peakInfo.name+' stands '+number(peakInfo.elev)+' m above sea level.',1600,48)
  }else if(page===5){
- line('Your steepest ride',270,83)
- label(number(steepest.gain)+' m',64,466,182,accent)
- line(fmtRideDate(steepest.date)+' · '+distance(steepest.km)+' km',548,53)
- shape(blue,[64,1250],[960,720],[960,1250])
- c.beginPath();c.arc(960,720,16,0,tau);c.fillStyle=red;c.fill()
- line('That’s '+steepestShare+'% of your year’s climbing.',1400,48)
- if(countryHigh)line(steepest.gain>=countryHigh[1]?('That’s '+(steepest.gain/countryHigh[1]).toFixed(1)+'× the '+countryHigh[0]+'.'):('That’s '+Math.round(steepest.gain/countryHigh[1]*100)+'% of the '+countryHigh[0]+'.'),1500,40)
- }else if(page===6){
  drawTourTime(t)
- }else if(page===7){
+ }else if(page===6){
  drawCafe(t)
- }else if(page===8){
+ }else if(page===7){
  drawSpeed()
- }else if(page===9){
+ }else if(page===8){
  line('Your longest ride',270,83)
  label(distance(longest.km)+' km',64,466,182,accent)
  line(fmtRideDate(longest.date)+' · '+timeLabel(longest.seconds),548,53)
  if(route.length>1)drawRoute(t)
  else{label('No GPS track in this import.',64,700,54,accent);label('Import a .gpx file to see your route drawn here.',64,780,44)}
  line('That’s '+(longest.km/avgKm).toFixed(1)+'× your average ride.',1580,48)
- }else if(page===10){
+ }else if(page===9){
  line('Three moments',270,83)
  label(story1.date,64,430,36,accent)
  label(story1.title,64,500,56)
@@ -860,7 +851,7 @@ function draw(t){
  label(story3.title,64,1200,56)
  label(story3.line1,64,1270,38)
  label(story3.line2,64,1325,38)
- }else if(page===11){
+ }else if(page===10){
  line('Your top five rides',285,83)
  line('Longest first',380,44,blue)
  topRides.forEach((ride,i)=>{
@@ -874,7 +865,7 @@ function draw(t){
   c.textAlign='left'
  })
  line('Top five: '+distance(topFiveKm)+' km · '+topFiveShare+'% of your year.',1500,40)
- }else if(page===12){
+ }else if(page===11){
  line('The shape of your year',285,83)
  const chartX=64,chartW=952,chartTop=480,chartH=760
  const maxKm=Math.max(...monthlyStats.map(m=>m.km),1)
@@ -888,10 +879,10 @@ function draw(t){
  })
  line('Busiest: '+busiestMonth.label+' · '+Math.round(busiestMonth.km)+' km in '+busiestMonth.rides+(busiestMonth.rides===1?' ride':' rides')+'.',1500,52)
  line('One bar per month, from your first ride to your last.',1600,40)
- }else if(page===13){
+ }else if(page===12){
   line('My ride kit',305,135)
   label(equipment.length+' '+(equipment.length===1?'item':'items'),64,407,74,accent)
- }else if(page===14){
+ }else if(page===13){
  line('That’s your 2026',270,83)
  label(riderTitleInfo.title,64,470,164)
  label(riderTitleInfo.sub,64,560,53)
@@ -901,7 +892,7 @@ function draw(t){
  line(countOver50+' rides over 50 km · '+countOver80+' over 80 · '+countOver100+' over 100.',1180,44)
  line('≈'+co2Kg+' kg CO₂ saved by riding instead of driving.',1260,40)
  }
- if(![2,7,9,13].includes(page))line(dataSource+'     •     '+rangeLabel,1690,36)
+ if(![2,6,8,12].includes(page))line(dataSource+'     •     '+rangeLabel,1690,36)
 }
 function savePoster(){
  const poster=document.createElement('canvas')
@@ -963,7 +954,6 @@ function go(n){
   'Cycling passport. '+destinations.map(({country,cities})=>country+': '+cities.map(city=>city.name).join(', ')).join('. ')+'.',
   distance(totalKm)+' km. '+(totalKm>=destCity.dist?('Enough to reach '+destCity.name+' from '+homeCity.name+' as the crow flies, with about '+Math.round(totalKm-destCity.dist)+' km to spare.'):('That is '+Math.round(totalKm/destCity.dist*100)+'% of the way from '+homeCity.name+' to '+destCity.name+' as the crow flies.')),
   number(ascent)+' metres of cumulative climbing, '+(ascent>=peakInfo.elev?((ascent/peakInfo.elev).toFixed(1)+' times '+peakInfo.name+'’s '+number(peakInfo.elev)+' metres.'):((peakInfo.elev-ascent)+' metres shy of '+peakInfo.name+' ('+number(peakInfo.elev)+' m).'))+(countryLine?' '+countryLine:''),
-  'Your steepest ride: '+fmtRideDate(steepest.date)+', '+distance(steepest.km)+' km with '+number(steepest.gain)+' metres of climbing — '+steepestShare+'% of your year’s total.',
   timeLabel(totalSeconds)+' in the saddle, '+Math.round(100*tourFraction)+' percent of Tadej Pogačar’s 2026 Tour de France winning time of '+timeLabel(tourWinningSeconds)+'.',
   'Café stop. COROS estimated '+number(totalCalories)+' kcal, about '+Math.round(totalCalories/snacks[snackIndex].kcal)+' '+snacks[snackIndex].name.toLowerCase()+'.',
   'Fastest ride average: '+fastestAverage.toFixed(1)+' km/h, about as fast as a '+avgAnimal.animal.toLowerCase()+' ('+avgAnimal.benchmark.toLowerCase()+'). Recorded peak: '+recordedPeak.toFixed(1)+' km/h, about as fast as a '+peakAnimal.animal.toLowerCase()+' ('+peakAnimal.benchmark.toLowerCase()+').',
@@ -975,23 +965,23 @@ function go(n){
   'That’s your 2026. '+riderTitleInfo.title+'. '+distance(totalKm)+' km across '+rides.length+' rides, longest '+distance(longest.km)+' km. About '+co2Kg+' kg of CO₂ saved by riding instead of driving (estimate).',
  ]
  canvas.setAttribute('aria-label',descriptions[page])
- kitDisplay.hidden=page!==13
- if(page===13)renderKit()
- quiz.className=page===13?'kit-action':[7,9,14].includes(page)?'chapter-action':''
+ kitDisplay.hidden=page!==12
+ if(page===12)renderKit()
+ quiz.className=page===12?'kit-action':[6,8,13].includes(page)?'chapter-action':''
  if(page===0){
   if(importedActive)button(quiz,'Back to sample data',clearRideImport)
  }
- if(page===7)button(quiz,'Change snack ↻',()=>{
+ if(page===6)button(quiz,'Change snack ↻',()=>{
   snackIndex=(snackIndex+1)%snacks.length
   go(5)
   quiz.firstChild.focus({preventScroll:true})
  })
- if(page===9)button(quiz,'Replay route ↻',()=>animateChapter(true))
- if(page===13){
+ if(page===8)button(quiz,'Replay route ↻',()=>animateChapter(true))
+ if(page===12){
   button(quiz,'Edit ride kit',openKitEditor)
   button(quiz,'Share my ride kit',shareRideKit)
  }
- if(page===14)button(quiz,'Make your own',openRideImport)
+ if(page===13)button(quiz,'Make your own',openRideImport)
  if(page)button(nav,'← Back',()=>go(page-1))
  if(page===0)button(nav,'Wrap my rides',openRideImport,'Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded')
  if(page!==chapters.length-1&&chapters[page]!=='equipment')button(nav,'Share ↑',sharePage)
@@ -1006,10 +996,10 @@ function animateChapter(explicitReplay=false){
  cancelAnimationFrame(frame)
  const start=performance.now()
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
- const duration=page===9?9000:820
+ const duration=page===8?9000:820
  function animate(now){
   const progress=reducedMotion&&!explicitReplay?1:Math.min(1,Math.max(0,(now-start)/duration))
-  draw(page===9?progress:1-(1-progress)**4)
+  draw(page===8?progress:1-(1-progress)**4)
   if(progress<1)frame=requestAnimationFrame(animate)
  }
  animate(start)
