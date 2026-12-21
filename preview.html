@@ -160,9 +160,26 @@ function drawCafe(progress){
 }
 const fastestAverage = Math.max(...rides.map(ride=>ride.avg ?? 0))
 const recordedPeak = Math.max(...rides.map(ride=>ride.peak ?? 0))
-const speedComparisons = [
- {title:'FASTEST RIDE AVERAGE',speed:fastestAverage,animal:'Swimming penguin',benchmark:'Up to 24 km/h',file:'speed-penguin.webp'},
- {title:'RECORDED PEAK',speed:recordedPeak,animal:'Sprinting wombat',benchmark:'Up to 40 km/h',file:'speed-wombat.webp'},
+const SPEED_ANIMALS=[
+ {animal:'Running chicken',benchmark:'Up to 14 km/h',speed:14,file:'speed-chicken.webp'},
+ {animal:'Swimming penguin',benchmark:'Up to 24 km/h',speed:24,file:'speed-penguin.webp'},
+ {animal:'Sprinting wombat',benchmark:'Up to 40 km/h',speed:40,file:'speed-wombat.webp'},
+ {animal:'Charging brown bear',benchmark:'Up to 56 km/h',speed:56,file:'speed-bear.webp'},
+ {animal:'Racing greyhound',benchmark:'Up to 72 km/h',speed:72,file:'speed-greyhound.webp'},
+ {animal:'Sprinting cheetah',benchmark:'Up to 100 km/h',speed:100,file:'speed-cheetah.webp'},
+]
+function pickAnimal(speed){
+ let best=null,bestDiff=Infinity
+ for(const a of SPEED_ANIMALS){
+  const d=Math.abs(a.speed-speed)
+  if(d<bestDiff||(d===bestDiff&&a.speed>best.speed)){bestDiff=d;best=a}
+ }
+ return best
+}
+const avgAnimal=pickAnimal(fastestAverage),peakAnimal=pickAnimal(recordedPeak)
+const speedComparisons=[
+ {title:'FASTEST RIDE AVERAGE',speed:fastestAverage,animal:avgAnimal.animal,benchmark:avgAnimal.benchmark,file:avgAnimal.file},
+ {title:'RECORDED PEAK',speed:recordedPeak,animal:peakAnimal.animal,benchmark:peakAnimal.benchmark,file:peakAnimal.file},
 ]
 for(const row of speedComparisons){
  row.photo=new Image()
@@ -871,7 +888,7 @@ function go(n){
   number(ascent)+' metres of cumulative climbing, '+(ascent>=peakInfo.elev?((ascent/peakInfo.elev).toFixed(1)+' times '+peakInfo.name+'’s '+number(peakInfo.elev)+' metres.'):((peakInfo.elev-ascent)+' metres shy of '+peakInfo.name+' ('+number(peakInfo.elev)+' m).'))+(countryLine?' '+countryLine:''),
   timeLabel(totalSeconds)+' in the saddle, '+Math.round(100*tourFraction)+' percent of Tadej Pogačar’s 2026 Tour de France winning time of '+timeLabel(tourWinningSeconds)+'.',
   'Café stop. COROS estimated '+number(totalCalories)+' kcal, about '+Math.round(totalCalories/snacks[snackIndex].kcal)+' '+snacks[snackIndex].name.toLowerCase()+'.',
-  'Fastest ride average: '+fastestAverage.toFixed(1)+' km/h. Recorded peak: '+recordedPeak.toFixed(1)+' km/h.',
+  'Fastest ride average: '+fastestAverage.toFixed(1)+' km/h, about as fast as a '+avgAnimal.animal.toLowerCase()+' ('+avgAnimal.benchmark.toLowerCase()+'). Recorded peak: '+recordedPeak.toFixed(1)+' km/h, about as fast as a '+peakAnimal.animal.toLowerCase()+' ('+peakAnimal.benchmark.toLowerCase()+').',
   fmtRideDate(longest.date)+'. Your longest ride was '+distance(longest.km)+' km'+(route.length>1?', with an animated route map.':', no GPS track in this import.'),
   'Your top five rides. Longest first: '+topRides.map(r=>fmtRideDate(r.date)+' '+distance(r.km)+' km').join(', ')+'. Together '+distance(topFiveKm)+' km, '+topFiveShare+'% of your year.',
   'Month by month. Busiest was '+busiestMonth.label+' with '+Math.round(busiestMonth.km)+' km across '+busiestMonth.rides+' rides.',
