@@ -50,7 +50,7 @@ a.kit-item:hover .kit-name,a.kit-item:focus-visible .kit-name{text-decoration:un
   <footer><button type="button" id="add-gear">Add item</button><button type="submit">Save kit</button></footer>
  </form>
 </dialog>
-<input type="file" id="ride-import" accept=".gpx,.tcx" multiple hidden>
+<input type="file" id="ride-import" accept=".gpx,.tcx,.fit" multiple hidden>
 <script src="kit-share-photos.js"></script>
 <script>
 const destinations = [
@@ -852,11 +852,13 @@ function parseTcx(xmlText,opts){
  }
  return {rides,skipped,tracks}
 }
-function parseRideFile(name,text,opts){
+function isArrayBuffer(d){return d&&typeof d==='object'&&typeof d.byteLength==='number'&&typeof d.slice==='function'}
+function parseRideFile(name,data,opts){
  const lower=name.toLowerCase()
- if(lower.endsWith('.gpx'))return parseGpx(text,opts)
- if(lower.endsWith('.tcx'))return parseTcx(text,opts)
- return {rides:[],skipped:[{reason:'不支持的文件类型：'+name+'（只支持 .gpx 和 .tcx）'}],tracks:[]}
+ if(lower.endsWith('.gpx'))return parseGpx(data,opts)
+ if(lower.endsWith('.tcx'))return parseTcx(data,opts)
+ if(lower.endsWith('.fit'))return isArrayBuffer(data)?parseFit(data,opts):{rides:[],skipped:[{reason:'.fit 文件需要按二进制读取'}],tracks:[]}
+ return {rides:[],skipped:[{reason:'不支持的文件类型：'+name+'（只支持 .gpx、.tcx 和 .fit）'}],tracks:[]}
 }
 function dedupeRides(list){
  const seen=new Map(),out=[]
@@ -893,6 +895,242 @@ function projectTrack(points){
  if(!prev||prev[0]!==last[0]||prev[1]!==last[1])out.push(last)
  return out
 }
+// FIT binary parser (Garmin Flexible and Interoperable Data Transfer).
+// Pure functions: ArrayBuffer in, rides out in preview.html's shape.
+// Field numbers/scales verified against fitparse's profile (Garmin Profile.xlsx):
+//   session (18): start_time 2, sport 5, total_timer_time 8 /1000, total_elapsed_time 7 /1000,
+//     total_distance 9 /100, total_calories 11, avg_speed 14 /1000, max_speed 15 /1000,
+//     total_ascent 22, enhanced_max_speed 125 /1000, timestamp 253
+//   lap (19): same totals but avg_speed 13, max_speed 14, total_ascent 21, sport 25
+//   record (20): position_lat 0, position_long 1 (semicircles), altitude 2 (/5 -500),
+//     distance 5 /100, speed 6 /1000, enhanced_speed 73 /1000, enhanced_altitude 78 (/5 -500)
+const FIT_EPOCH = 631065600 // seconds from 1989-12-31 (FIT epoch) to 1970-01-01
+const FIT_BASE_SIZE = [1,1,1,2,2,4,4,1,4,8,1,2,4,1,8,8,8]
+const FIT_INVALID = {0:0xFF,1:0x7F,2:0xFF,3:0x7FFF,4:0xFFFF,5:0x7FFFFFFF,6:0xFFFFFFFF,10:0,11:0,12:0,13:0xFF}
+function fitReadValue(view, offset, baseType, le) {
+  switch (baseType) {
+    case 0: case 2: case 10: case 13: return view.getUint8(offset)
+    case 1: return view.getInt8(offset)
+    case 3: return view.getInt16(offset, le)
+    case 4: case 11: return view.getUint16(offset, le)
+    case 5: return view.getInt32(offset, le)
+    case 6: case 12: return view.getUint32(offset, le)
+    case 8: return view.getFloat32(offset, le)
+    case 9: return view.getFloat64(offset, le)
+    case 14: return Number(view.getBigInt64(offset, le))
+    case 15: case 16: return Number(view.getBigUint64(offset, le))
+    default: return undefined
+  }
+}
+function fitIsInvalid(baseType, value) {
+  if (value === undefined || value === null) return true
+  if (baseType === 8 || baseType === 9) return Number.isNaN(value)
+  if (baseType === 14) return value === 0x7FFFFFFFFFFFFFFF || !Number.isSafeInteger(value)
+  if (baseType === 15 || baseType === 16) return value === 0xFFFFFFFFFFFFFFFF || !Number.isSafeInteger(value)
+  return value === FIT_INVALID[baseType]
+}
+function fitSemicirclesToDeg(raw) { return raw * (180 / 2147483648) }
+
+function parseFitMessages(buffer) {
+  const bytes = new Uint8Array(buffer)
+  const view = new DataView(buffer)
+  if (bytes.length < 12) throw new Error('File too short to be FIT')
+  const headerSize = bytes[0]
+  if (headerSize < 12 || headerSize > bytes.length) throw new Error('Bad FIT header size')
+  if (String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]) !== '.FIT') throw new Error('Not a FIT file (missing .FIT marker)')
+  let dataSize = view.getUint32(4, true)
+  let dataEnd = headerSize + dataSize
+  if (!dataSize || dataEnd > bytes.length) dataEnd = bytes.length
+  const defs = {}
+  const sessions = [], laps = [], records = []
+  let lastTs = 0, offset = headerSize
+  while (offset < dataEnd) {
+    const b = bytes[offset]
+    if (b & 0x80) { // compressed timestamp header
+      const local = (b >> 5) & 0x03
+      const tsOff = b & 0x1F
+      let ts = (lastTs & ~0x1F) + tsOff
+      if (tsOff < (lastTs & 0x1F)) ts += 0x20
+      lastTs = ts
+      const def = defs[local]
+      if (!def) throw new Error('Compressed-timestamp record with no definition (local ' + local + ')')
+      const { fields, next } = readFitData(view, offset + 1, def, dataEnd)
+      fields[253] = ts
+      collectFitMessage(def.globalNum, fields, sessions, laps, records)
+      offset = next
+      continue
+    }
+    const isDefinition = ((b >> 6) & 1) === 1 // bit 6 set = definition message, clear = data message
+    const local = b & 0x0F
+    if (isDefinition) {
+      const devFlag = (b >> 5) & 1
+      const arch = bytes[offset + 2]
+      const le = arch === 0
+      const globalNum = view.getUint16(offset + 3, le)
+      const nFields = bytes[offset + 5]
+      const fields = []
+      let p = offset + 6
+      for (let i = 0; i < nFields; i++) {
+        fields.push({ num: bytes[p], size: bytes[p + 1], baseType: bytes[p + 2] & 0x1F })
+        p += 3
+      }
+      if (devFlag) {
+        const nDev = bytes[p] || 0
+        p += 1 + nDev * 3
+      }
+      defs[local] = { globalNum, le, fields }
+      offset = p
+    } else {
+      const def = defs[local]
+      if (!def) throw new Error('Data message with no definition (local ' + local + ')')
+      const { fields, next } = readFitData(view, offset + 1, def, dataEnd)
+      if (fields[253] !== undefined) lastTs = fields[253]
+      collectFitMessage(def.globalNum, fields, sessions, laps, records)
+      offset = next
+    }
+  }
+  return { sessions, laps, records }
+}
+function readFitData(view, offset, def, dataEnd) {
+  const fields = {}
+  let p = offset
+  for (const f of def.fields) {
+    const baseSize = FIT_BASE_SIZE[f.baseType] || 1
+    if (f.baseType === 7) { // string: size bytes, NUL-terminated
+      let end = p
+      while (end < Math.min(p + f.size, dataEnd) && view.getUint8(end) !== 0) end++
+      const chars = []
+      for (let i = p; i < end; i++) chars.push(String.fromCharCode(view.getUint8(i)))
+      fields[f.num] = chars.join('')
+      p += f.size
+      continue
+    }
+    const count = Math.max(0, Math.floor(f.size / baseSize))
+    let first
+    for (let i = 0; i < count; i++) {
+      if (p + baseSize > dataEnd) { p = dataEnd; break }
+      const v = fitReadValue(view, p, f.baseType, def.le)
+      if (i === 0 && !fitIsInvalid(f.baseType, v)) first = v
+      p += baseSize
+    }
+    p += Math.max(0, f.size - count * baseSize) // tolerate misaligned field sizes (some COROS files)
+    if (first !== undefined) fields[f.num] = first
+  }
+  return { fields, next: p }
+}
+function collectFitMessage(globalNum, fields, sessions, laps, records) {
+  if (globalNum === 18) sessions.push(fields)
+  else if (globalNum === 19) laps.push(fields)
+  else if (globalNum === 20) {
+    records.push({
+      t: fields[253],
+      lat: fields[0] !== undefined ? fitSemicirclesToDeg(fields[0]) : undefined,
+      lon: fields[1] !== undefined ? fitSemicirclesToDeg(fields[1]) : undefined,
+      alt: fields[78] !== undefined ? fields[78] / 5 - 500 : fields[2] !== undefined ? fields[2] / 5 - 500 : undefined,
+      dist: fields[5] !== undefined ? fields[5] / 100 : undefined,
+      speed: fields[73] !== undefined ? fields[73] / 1000 : fields[6] !== undefined ? fields[6] / 1000 : undefined,
+    })
+  }
+}
+// Build rides from sessions (preferred), laps, or records alone.
+function parseFit(buffer, opts) {
+  const timeZone = (opts && opts.timeZone) || 'Europe/Amsterdam'
+  let parsed
+  try {
+    parsed = parseFitMessages(buffer)
+  } catch (e) {
+    return { rides: [], skipped: [{ reason: 'FIT 文件读不出来（' + e.message + '）' }], tracks: [] }
+  }
+  const { sessions, laps, records } = parsed
+  const rides = [], tracks = [], skipped = []
+  function gainFromRecords(list) {
+    const alts = list.map(r => r.alt).filter(a => a !== undefined)
+    return alts.length > 1 ? Math.round(elevationGain(alts, 1)) : 0
+  }
+  function peakFromRecords(list) {
+    let m = 0
+    for (const r of list) if (r.speed !== undefined && r.speed > m) m = r.speed
+    return m > 0 ? +(m * 3.6).toFixed(1) : null
+  }
+  function trackFromRecords(list) {
+    return list.filter(r => r.lat !== undefined && r.lon !== undefined).map(r => [r.lat, r.lon])
+  }
+  function rideFromSummary(s, table) {
+    const startFit = s[table.start]
+    const timer = s[table.timer] !== undefined ? s[table.timer] / 1000 : s[table.elapsed] !== undefined ? s[table.elapsed] / 1000 : undefined
+    const meters = s[table.dist] !== undefined ? s[table.dist] / 100 : undefined
+    if (startFit === undefined || timer === undefined || !timer || meters === undefined || meters <= 0) return null
+    const startUnix = startFit + FIT_EPOCH
+    const endUnix = startUnix + Math.round(timer)
+    const inRange = records.filter(r => r.t !== undefined && r.t >= startFit && r.t <= startFit + Math.ceil(timer) + 60)
+    const km = meters / 1000
+    const seconds = Math.round(timer)
+    const kcal = s[table.kcal] !== undefined ? Math.round(s[table.kcal]) : Math.round(km * KCAL_PER_KM)
+    const gain = s[table.ascent] !== undefined ? Math.round(s[table.ascent]) : gainFromRecords(inRange)
+    const peakMs = s[table.max] !== undefined ? s[table.max] / 1000 : s[table.emax] !== undefined ? s[table.emax] / 1000 : undefined
+    const peak = peakMs !== undefined ? +(peakMs * 3.6).toFixed(1) : peakFromRecords(inRange)
+    const ride = {
+      date: dateInTimezone(new Date(startUnix * 1000).toISOString(), timeZone),
+      km: +km.toFixed(2), seconds,
+      kcal, gain,
+      avg: +(km / (seconds / 3600)).toFixed(1),
+      peak,
+      _flags: s[table.kcal] === undefined ? ['kcal-estimated'] : [],
+    }
+    const pts = trackFromRecords(inRange)
+    if (pts.length > 1) tracks.push({ date: ride.date, km: ride.km, points: pts })
+    return ride
+  }
+  const SESSION_TABLE = { start: 2, timer: 8, elapsed: 7, dist: 9, kcal: 11, ascent: 22, max: 15, emax: 125 }
+  const LAP_TABLE = { start: 2, timer: 8, elapsed: 7, dist: 9, kcal: 11, ascent: 21, max: 14, emax: 125 }
+  if (sessions.length) {
+    for (const s of sessions) {
+      if (s[5] !== undefined && s[5] !== 2) continue // keep cycling only (sport 2); unknown sport kept
+      const ride = rideFromSummary(s, SESSION_TABLE)
+      if (ride) rides.push(ride)
+    }
+    if (!rides.length) skipped.push({ reason: 'FIT 里没有骑行 session（可能全是跑步/游泳）' })
+  } else if (laps.length) {
+    for (const l of laps) {
+      if (l[25] !== undefined && l[25] !== 2) continue
+      const ride = rideFromSummary(l, LAP_TABLE)
+      if (ride) rides.push(ride)
+    }
+    if (!rides.length) skipped.push({ reason: 'FIT 里没有可用的 lap' })
+  } else if (records.length) {
+    const timed = records.filter(r => r.t !== undefined).sort((a, b) => a.t - b.t)
+    if (timed.length > 1) {
+      const seconds = timed[timed.length - 1].t - timed[0].t
+      let km = null
+      const dists = timed.map(r => r.dist).filter(d => d !== undefined)
+      if (dists.length > 1) km = (dists[dists.length - 1] - dists[0]) / 1000
+      if ((km === null || km <= 0) && timed.length > 1) {
+        km = 0
+        for (let i = 1; i < timed.length; i++) {
+          if (timed[i].lat !== undefined && timed[i - 1].lat !== undefined) km += haversineKm(timed[i - 1].lat, timed[i - 1].lon, timed[i].lat, timed[i].lon)
+        }
+      }
+      if (seconds > 0 && km !== null && km > 0) {
+        const ride = {
+          date: dateInTimezone(new Date((timed[0].t + FIT_EPOCH) * 1000).toISOString(), timeZone),
+          km: +km.toFixed(2), seconds,
+          kcal: Math.round(km * KCAL_PER_KM), gain: gainFromRecords(timed),
+          avg: +(km / (seconds / 3600)).toFixed(1),
+          peak: peakFromRecords(timed),
+          _flags: ['kcal-estimated'],
+        }
+        rides.push(ride)
+        const pts = trackFromRecords(timed)
+        if (pts.length > 1) tracks.push({ date: ride.date, km: ride.km, points: pts })
+      }
+    }
+    if (!rides.length) skipped.push({ reason: 'FIT 里没有可用的记录' })
+  } else {
+    skipped.push({ reason: 'FIT 里没有 session、lap 或 record' })
+  }
+  return { rides, skipped, tracks }
+}
+
 function openRideImport(){rideImportInput.click()}
 function clearRideImport(){
  try{localStorage.removeItem(IMPORT_KEY)}catch{}
@@ -905,8 +1143,9 @@ async function handleRideImport(fileList){
  const rides=[],skipped=[],tracks=[]
  for(const f of files){
   try{
-   const text=await f.text()
-   const parsed=parseRideFile(f.name,text,{timeZone})
+   const lower=f.name.toLowerCase()
+   const data=lower.endsWith('.fit')?await f.arrayBuffer():await f.text()
+   const parsed=parseRideFile(f.name,data,{timeZone})
    rides.push(...parsed.rides)
    tracks.push(...parsed.tracks)
    parsed.skipped.forEach(s=>skipped.push(f.name+'：'+s.reason))
