@@ -42,9 +42,8 @@ a.kit-item:hover .kit-name,a.kit-item:focus-visible .kit-name{text-decoration:un
 .kit-field button{justify-self:end}
 #kit-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #import-corner{position:absolute;top:2.5%;right:6%;z-index:5;min-height:0;flex:none;width:auto;padding:1cqw 3cqw;font-size:3.4cqw;background:rgba(246,239,227,.88);color:#2c3435;border:1.5px solid #2c3435;border-radius:20cqw}
-#peak-picker{position:absolute;top:2.5%;right:6%;z-index:5;min-height:0;width:auto;max-width:44%;padding:1cqw 2.5cqw;font:700 3.4cqw "Avenir Next",sans-serif;background:rgba(246,239,227,.88);color:#2c3435;border:1.5px solid #2c3435;border-radius:20cqw;cursor:pointer}
 </style>
-<main><canvas width="1080" height="1920" role="img" aria-live="polite"></canvas><div id="kit-display" hidden></div><div id="kit-status" role="status"></div><section></section><nav></nav><button id="import-corner" type="button" title="Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded">Import ↓</button><select id="peak-picker" aria-label="Choose a mountain to compare your climb with" hidden></select></main>
+<main><canvas width="1080" height="1920" role="img" aria-live="polite"></canvas><div id="kit-display" hidden></div><div id="kit-status" role="status"></div><section></section><nav></nav><button id="import-corner" type="button" title="Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded">Import ↓</button></main>
 <dialog id="kit-editor" aria-labelledby="kit-editor-title">
  <form id="kit-form">
   <header><h2 id="kit-editor-title">Edit your ride kit</h2><button type="button" id="cancel-kit">Cancel</button></header>
@@ -714,21 +713,7 @@ function findPeak(ascent){
  near.sort((a,b)=>b[2]-a[2]||Math.abs(a[1]-ascent)-Math.abs(b[1]-ascent))
  return {name:near[0][0],elev:near[0][1]}
 }
-let peakInfo=findPeak(ascent)
-const PEAK_TIERS=[['Under 1,000 m',0,1000],['1,000–3,000 m',1000,3000],['3,000–5,000 m',3000,5000],['5,000–7,000 m',5000,7000],['Over 7,000 m',7000,Infinity]]
-const peakPicker=document.querySelector('#peak-picker')
-function buildPeakPicker(){
- const auto=document.createElement('option');auto.value='';auto.textContent='Auto · closest';peakPicker.appendChild(auto)
- for(const [label,lo,hi] of PEAK_TIERS){
-  const group=document.createElement('optgroup');group.label=label
-  for(const pk of PEAKS.filter(p=>p[1]>=lo&&p[1]<hi).sort((a,b)=>a[1]-b[1])){
-   const o=document.createElement('option');o.value=pk[0];o.textContent=pk[0];group.appendChild(o)
-  }
-  if(group.children.length)peakPicker.appendChild(group)
- }
-}
-buildPeakPicker()
-peakPicker.onchange=()=>{const pk=peakPicker.value?PEAKS.find(p=>p[0]===peakPicker.value):null;peakInfo=pk?{name:pk[0],elev:pk[1]}:findPeak(ascent);go(3)}
+const peakInfo=findPeak(ascent)
 const countryHigh=COUNTRY_HIGHS[homeCity.country]||null
 const countryTimes=countryHigh?Math.floor(ascent/countryHigh[1]):0
 function possessive(n){return n.endsWith('s')?n+"'":n+"'s"}
@@ -913,7 +898,6 @@ function go(n){
  canvas.setAttribute('aria-label',descriptions[page])
  kitDisplay.hidden=page!==11
  importCorner.hidden=page!==0
- peakPicker.hidden=page!==3
  if(page===11)renderKit()
  quiz.className=page===11?'kit-action':[5,7].includes(page)?'chapter-action':''
  if(page===0){
