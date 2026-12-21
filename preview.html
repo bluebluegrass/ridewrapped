@@ -41,7 +41,7 @@ a.kit-item:hover .kit-name,a.kit-item:focus-visible .kit-name{text-decoration:un
 .kit-field input,.kit-field select{width:100%;min-height:36px;font:inherit;padding:5px 8px;color:#2c3435;background:#fffaf0;border:1px solid #ab9e8d;border-radius:5px}
 .kit-field button{justify-self:end}
 #kit-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#import-corner{position:absolute;top:2.5%;right:6%;z-index:5;min-height:0;flex:none;width:auto;padding:1cqw 3cqw;font-size:3.4cqw;background:rgba(246,239,227,.88);color:#2c3435;border:1.5px solid #2c3435;border-radius:20cqw}
+#import-corner{flex:1;background:#f6efe3;color:#2c3435}
 </style>
 <main><canvas width="1080" height="1920" role="img" aria-live="polite"></canvas><div id="kit-display" hidden></div><div id="kit-status" role="status"></div><section></section><nav></nav><button id="import-corner" type="button" title="Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded">Import ↓</button></main>
 <dialog id="kit-editor" aria-labelledby="kit-editor-title">
@@ -735,7 +735,7 @@ function draw(t){
  if(page===0){
  drawWheel(540,994,400,t);line('RIDE',390,285);line('WRAPPED',570,204)
  label(rides.length+' rides',64,1540,156,accent);if(importNote)label(importNote,64,1630,44,accent)
- else line(importedActive?'Your imported rides · tap Import to change':'Tap Import ↑ to wrap your own rides',1630,49)
+ else line(importedActive?'Your imported rides · tap Import to change':'Import your rides to make it yours.',1630,49)
  }else if(page===1){
  line('Your cycling passport',285,83)
  label(importedActive?rides.length+' rides':destinations.length+' countries',64,520,152,accent)
@@ -897,7 +897,7 @@ function go(n){
  ]
  canvas.setAttribute('aria-label',descriptions[page])
  kitDisplay.hidden=page!==11
- importCorner.hidden=page!==0
+ if(page===0)nav.append(importCorner)
  if(page===11)renderKit()
  quiz.className=page===11?'kit-action':[5,7].includes(page)?'chapter-action':''
  if(page===0){
