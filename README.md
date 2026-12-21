@@ -90,7 +90,7 @@ Photo credits. *AfricanPenguinNEAq* by Commquarium, [CC BY-SA 2.5](https://creat
 
 All 222,938 GPS samples from 29 tracks matched the selected boundaries. The Dutch tracks crossed 153 localities across five provinces. The Spanish tracks crossed eight municipalities in Alicante. The 161 stamps use the two published boundary types. [PDOK Dutch localities](https://api.pdok.nl/kadaster/bag/ogc/v2/collections/woonplaats?f=html) · [IGN Spanish municipalities](https://services1.arcgis.com/nCKYwcSONQTkPA4K/arcgis/rest/services/muni/FeatureServer)
 
-A stamp requires at least 100 continuous metres within the boundary. This includes rural roads. The calculation resets when the boundary changes or a GPS step reaches 100 metres. GPS matching ran locally. The passport shows six city and town highlights on a single map. Callouts point to town centres, and the basemap uses [Natural Earth country boundaries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/). The full audit list is retained in places.json.
+A stamp requires at least 100 continuous metres within the boundary. This includes rural roads. The calculation resets when the boundary changes or a GPS step reaches 100 metres. GPS matching ran locally. The passport shows six city and town highlights on a single map. Callouts point to town centres, and the basemap uses [Natural Earth country boundaries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/). The full per-town audit list is not kept in the repository.
 
 ## My ride kit
 
