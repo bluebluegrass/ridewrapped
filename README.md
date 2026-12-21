@@ -12,7 +12,7 @@ That’s how this edition earned its title, **Sunday Rider**.
 
 In about a minute, help the rider remember one day on the bike, discover a habit they might have missed, and leave with a poster worth sending to a friend.
 
-The working prototype has twelve screens, replay controls, and a downloadable 1080 × 1920 PNG. Three pages were added in December from the existing ride data: top five rides, a month-by-month chart, and the longest weekly streak. A badges page was added at the same time and removed again the same day. This edition uses a December 21 snapshot from the COROS MCP. The recap runs offline with the verified figures embedded. Since Dec 21, preview.html also imports .gpx / .tcx / .fit files locally in the browser (no login, no upload): imported rides replace the sample data, all twelve screens recompute, and the longest ride's GPS track is drawn when the file has one. The distance and elevation comparisons are location-aware: the rider's home city is detected from the GPS start points of the imported rides (nearest city in a bundled Natural Earth-derived list of 1,039 places, no AI, no upload), and the comparison city and mountain are picked to match the rider's own totals — Amsterdam → Barcelona and Mount Fuji are what the sample data produces. The speed page picks its animal by the rider's speed (chicken, penguin, wombat, bear, greyhound, cheetah). With no GPS in the import, the sample's Amsterdam comparisons are kept. FIT is parsed from the binary format directly, so COROS bulk exports and Strava bulk exports work too (.fit.gz needs unzipping first).
+The working prototype has fifteen screens, replay controls, and a downloadable 1080 × 1920 PNG. Three pages were added in December from the existing ride data: top five rides, a month-by-month chart, and the longest weekly streak. A badges page was added at the same time and removed again the same day. A show-off batch followed the same day: a rider-title page with a seven-bar week chart, a steepest-ride page, and a real closing page, plus a Share button on every story page (each page downloads as its own PNG) and story mode — autoplay every 6 seconds, swipe, tap left/right to move, tap the progress bar to jump, tap the middle to pause. This edition uses a December 21 snapshot from the COROS MCP. The recap runs offline with the verified figures embedded. Since Dec 21, preview.html also imports .gpx / .tcx / .fit files locally in the browser (no login, no upload): imported rides replace the sample data, all fifteen screens recompute, and the longest ride's GPS track is drawn when the file has one. The distance and elevation comparisons are location-aware: the rider's home city is detected from the GPS start points of the imported rides (nearest city in a bundled Natural Earth-derived list of 1,039 places, no AI, no upload), and the comparison city and mountain are picked to match the rider's own totals — Amsterdam → Barcelona and Mount Fuji are what the sample data produces. The speed page picks its animal by the rider's speed (chicken, penguin, wombat, bear, greyhound, cheetah). With no GPS in the import, the sample's Amsterdam comparisons are kept. FIT is parsed from the binary format directly, so COROS bulk exports and Strava bulk exports work too (.fit.gz needs unzipping first).
 
 ## What to borrow from Spotify Wrapped
 
@@ -39,21 +39,27 @@ The COROS MCP returned 33 cycling records for January 1 through December 21. The
 
 Timer time is **63h 47m 13s**. Distance, timer time, and estimated calories come from the COROS activity list. Elevation gain and maximum speed come from FIT sessions, with the December 21 ride using the COROS activity summary. The existing July–November files were joined by COROS activity ID with eight newly downloaded FIT files. The March ride was excluded. The December 21 Amsterdam ride added 20.52 km, 1h 02m 36s, 16 m of climbing and 496 kcal. Its summary updates the totals. The passport and route maps use the GPS tracks already on file.
 
-## Nine-screen storyboard
+## Fifteen-screen storyboard
 
 | Screen | Story | Visual and interaction |
 |---|---|---|
 | 1. Cover | Two countries and 30 rides. | Thirty arcs unfold on a muted clay cover. Tap Start my recap. |
-| 2. Passport | Netherlands and Spain. | One map with six city and town callouts across the Netherlands and Spain. |
-| 3. Distance | Amsterdam to Barcelona as the crow flies, plus about 83 km. | A dot travels from canal houses to a sailboat in the Mediterranean. |
-| 4. Elevation | You climbed 3,715 m, 61 m shy of Mount Fuji’s summit elevation. | Mount Fuji’s silhouette sits above a lake. |
-| 5. Riding time | Your 63h 47m 13s is 86% of Tadej Pogačar’s winning time in the 2026 Tour de France. | Pogačar’s yellow jersey podium photo sits above a progress bar comparing the two times. |
-| 6. Café stop | Your rides used an estimated 34,326 kcal, about 122 croissants. | A café receipt counts up. Change snack swaps in stroopwafels or whole pizzas. |
-| 7. Speed | Fastest ride average, 24.6 km/h. Recorded peak, 41.1 km/h. | Each speed sits next to a wildlife photo and a short comparison. |
-| 8. Longest ride | August 16, 108.86 km. | The actual COROS track draws from start to finish over a local basemap. Replay the route or continue to the kit. |
-| 9. My ride kit | Your bike, computer, front and rear lights, and water bottle. | Edit, add, or remove equipment, with optional links. Changes save in this browser. Share the photographed kit card, save the separate recap poster, or replay. |
+| 2. Rider title | Sunday Rider, earned by 10 Sundays and 610.29 km. | A seven-bar week chart shows where the distance came from; weekends are 73% of it. |
+| 3. Passport | Netherlands and Spain. | One map with six city and town callouts across the Netherlands and Spain. |
+| 4. Distance | Amsterdam to Barcelona as the crow flies, plus about 83 km. | A dot travels from canal houses to a sailboat in the Mediterranean. |
+| 5. Elevation | You climbed 3,715 m, 61 m shy of Mount Fuji’s summit elevation. | Mount Fuji’s silhouette sits above a lake. |
+| 6. Steepest ride | November 18, 45.37 km with 993 m of climbing — 27% of the year’s total, 3.1× the Vaalserberg. | A steep blue slope with a red summit dot. |
+| 7. Riding time | Your 63h 47m 13s is 86% of Tadej Pogačar’s winning time in the 2026 Tour de France. | Pogačar’s yellow jersey podium photo sits above a progress bar comparing the two times. |
+| 8. Café stop | Your rides used an estimated 34,326 kcal, about 122 croissants. | A café receipt counts up. Change snack swaps in stroopwafels, whole pizzas, energy gels or bitterballen. |
+| 9. Speed | Fastest ride average, 24.6 km/h. Recorded peak, 41.1 km/h. | Each speed sits next to a wildlife photo and a short comparison. |
+| 10. Longest ride | August 16, 108.86 km — 2.5× your average ride. | The actual COROS track draws from start to finish over a local basemap. Replay the route or continue on. |
+| 11. Top 5 | The five longest rides, 416.55 km, 32% of the year. | A ranked list with time, average speed and elevation gain per ride. |
+| 12. Monthly rhythm | Month by month, busiest August with 410 km. | Twelve bars from the first ride month, July, to December. |
+| 13. Streak | 7 weeks in a row, 20 weeks with rides; best week Aug 3–9, 138.10 km. | A week grid with the run’s dates and distance. |
+| 14. My ride kit | Your bike, computer, front and rear lights, and water bottle. | Edit, add, or remove equipment, with optional links. Changes save in this browser. Share the photographed kit card, or continue to the closing page. |
+| 15. Closing | That’s your 2026: Sunday Rider, 1,320.51 km, 30 rides, longest 108.86 km, about 160 kg of CO₂ saved. | Title, three core numbers and the CO₂ estimate. Save the poster or make your own from your files. |
 
-The rider controls the pace. Progress stays at the top and navigation stays within thumb reach. Left and right arrow keys work on desktop. Each entrance lasts about 0.8 seconds. The route plays for nine seconds on entry. Reduced-motion mode shows the finished route on entry and can start playback with Replay route.
+The story plays itself: each page advances after 6 seconds, or the rider taps left/right, swipes, or taps a progress segment to jump. Tapping the middle of a page pauses (a Paused note appears); the nav also has Back and Next, and every story page has a Share button that downloads that page as a PNG. Progress stays at the top and navigation stays within thumb reach. Left and right arrow keys work on desktop. Each entrance lasts about 0.8 seconds. The route plays for nine seconds on entry. Reduced-motion mode shows the finished route on entry, disables autoplay, and can start playback with Replay route.
 
 ## How far did those rides take you?
 
@@ -78,6 +84,8 @@ COROS estimated 34,326 kcal across the 30 activity records. The snack counts div
 | [Tesco all-butter croissant](https://www.tesco.com/shop/en-GB/products/286519456) | 282 kcal each | 122 croissants |
 | [Daelmans Original stroopwafel](https://www.stroopwafels.com/uk/customer-service/faq-s/) | 150 kcal each | 229 stroopwafels |
 | [Dr. Oetker Ristorante Mozzarella pizza](https://www.tesco.com/shop/en-GB/products/251334710) | 864 kcal per whole pizza, twice the listed half-pizza serving | 40 whole pizzas |
+| Energy gel | 100 kcal each | 343 energy gels |
+| Bitterballen | 50 kcal each | 686 bitterballen |
 
 ## Your top speeds
 
@@ -130,8 +138,8 @@ Use the [COROS bulk export instructions](https://support.coros.com/hc/en-us/arti
 
 | Stage | Deliverable | Acceptance criteria |
 |---|---|---|
-| Prototype · ready | preview.html, local map and bike images, and poster.png | Twelve screens, equipment editing, navigation, replay, and portrait PNG download |
-| Data import | In-browser GPX/TCX/FIT import in preview.html (local, no login) | Imported rides replace the sample data and all twelve screens recompute. A reconciliation report is still to do. |
+| Prototype · ready | preview.html, local map and bike images, and poster.png | Fifteen screens, equipment editing, navigation, replay, per-page share, story mode, and portrait PNG download |
+| Data import | In-browser GPX/TCX/FIT import in preview.html (local, no login) | Imported rides replace the sample data and all fifteen screens recompute. A reconciliation report is still to do. |
 | Mobile release | Adaptive templates, optional photos, swipe controls, text transcript | Test on Safari and Chrome phones. Check long numbers, skips, back navigation, offline replay, and a long-press fallback for saving. |
 | Annual edition | Offline HTML and share poster | Cover January 1 through December 31, 2026. Resolve duplicates, recalculate the title, and inspect the exported file for private data. |
 
