@@ -735,18 +735,19 @@ const story2={
  line2:'At '+pairAvg+' km/h — your usual is '+overallAvg+'.'
 }
 const spanTitle=spanMonths<=6?(NUMWORDS[spanMonths]||spanMonths)+' months, not twelve':(spanMonths>=12?'A full year':'Your year in '+spanMonths+' months')
+const firstMs=new Date(firstRide.date+'T12:00:00Z').getTime(),lastMs=new Date(lastRide.date+'T12:00:00Z').getTime()
 const story3={
  title:spanTitle,
- date:fmtShortRange(new Date(firstRide.date+'T12:00:00Z').getTime(),new Date(lastRide.date+'T12:00:00Z').getTime()).toUpperCase(),
+ date:fmtShortRange(firstMs,lastMs).toUpperCase(),
  line1:spanMonths<=6?('Your whole year happened in '+spanMonths+' months.'):('From your first ride to your last.'),
  line2:distance(totalKm)+' km in '+spanDays+' days.'
 }
-const chapters = ['cover','title','passport','distance','elevation','time','calories','speed','longest','moments','top5','monthly','equipment','closing']
+const chapters = ['cover','title','passport','distance','elevation','time','calories','speed','longest','moment1','moment2','moment3','top5','monthly','equipment','closing']
 function drawWheel(x,y,r,progress){
  km.forEach((value,i)=>arc(x,y,r*(.19+i*.81/(km.length-1)),-tau/4+i*.138,tau*.92*value/longest.km*progress,r*.022,value===longest.km?paper:ink))
 }
 function draw(t){
- const bg=['#e6d4c8',mint,paper,mint,paper,'#e9dcc0',snacks[snackIndex].background,'#dddce5',paper,mint,'#e6d9c8',mint,'#e6d9c8','#e6d4c8'][page]
+ const bg=['#e6d4c8',mint,paper,mint,paper,'#e9dcc0',snacks[snackIndex].background,'#dddce5',paper,mint,paper,mint,'#e6d9c8',mint,'#e6d9c8','#e6d4c8'][page]
  box(bg,0,0,1080,1920)
  for(let i=0;i<chapters.length;i++){
   c.globalAlpha=i<=page?1:.22
@@ -838,20 +839,23 @@ function draw(t){
  else{label('No GPS track in this import.',64,700,54,accent);label('Import a .gpx file to see your route drawn here.',64,780,44)}
  line('That’s '+(longest.km/avgKm).toFixed(1)+'× your average ride.',1580,48)
  }else if(page===9){
- line('Three moments',270,83)
- label(story1.date,64,430,36,accent)
- label(story1.title,64,500,56)
- label(story1.line1,64,570,38)
- label(story1.line2,64,625,38)
- label(story2.date,64,780,36,accent)
- label(story2.title,64,850,56)
- label(story2.line1,64,920,38)
- label(story2.line2,64,975,38)
- label(story3.date,64,1130,36,accent)
- label(story3.title,64,1200,56)
- label(story3.line1,64,1270,38)
- label(story3.line2,64,1325,38)
+ line(story1.title,270,83)
+ label(distance(longest.km)+' km',64,466,182,accent)
+ line(fmtRideDate(longest.date)+' · '+timeLabel(longest.seconds),548,53)
+ line(story1.line1,640,48)
  }else if(page===10){
+ line(story2.title,270,83)
+ label(number(hardPairGain)+' m',64,466,182,accent)
+ line(hardPair.length===2?fmtShortRange(pairMs0,pairMs1):fmtShortDate(hardPair[0]),548,53)
+ line((hardPair.length===2?'Two days':'One day')+', '+hardPairShare+'% of your year’s climbing.',640,44)
+ line(story2.line2,700,44)
+ }else if(page===11){
+ line(story3.title,270,83)
+ label(spanDays+' days',64,466,182,accent)
+ line(fmtShortRange(firstMs,lastMs),548,53)
+ line(story3.line1,640,44)
+ line(distance(totalKm)+' km.',700,44)
+ }else if(page===12){
  line('Your top five rides',285,83)
  line('Longest first',380,44,blue)
  topRides.forEach((ride,i)=>{
@@ -865,7 +869,7 @@ function draw(t){
   c.textAlign='left'
  })
  line('Top five: '+distance(topFiveKm)+' km · '+topFiveShare+'% of your year.',1500,40)
- }else if(page===11){
+ }else if(page===13){
  line('The shape of your year',285,83)
  const chartX=64,chartW=952,chartTop=480,chartH=760
  const maxKm=Math.max(...monthlyStats.map(m=>m.km),1)
@@ -879,10 +883,10 @@ function draw(t){
  })
  line('Busiest: '+busiestMonth.label+' · '+Math.round(busiestMonth.km)+' km in '+busiestMonth.rides+(busiestMonth.rides===1?' ride':' rides')+'.',1500,52)
  line('One bar per month, from your first ride to your last.',1600,40)
- }else if(page===12){
+ }else if(page===14){
   line('My ride kit',305,135)
   label(equipment.length+' '+(equipment.length===1?'item':'items'),64,407,74,accent)
- }else if(page===13){
+ }else if(page===15){
  line('That’s your 2026',270,83)
  label(riderTitleInfo.title,64,470,164)
  label(riderTitleInfo.sub,64,560,53)
@@ -892,7 +896,7 @@ function draw(t){
  line(countOver50+' rides over 50 km · '+countOver80+' over 80 · '+countOver100+' over 100.',1180,44)
  line('≈'+co2Kg+' kg CO₂ saved by riding instead of driving.',1260,40)
  }
- if(![2,6,8,12].includes(page))line(dataSource+'     •     '+rangeLabel,1690,36)
+ if(![2,6,8,14].includes(page))line(dataSource+'     •     '+rangeLabel,1690,36)
 }
 function savePoster(){
  const poster=document.createElement('canvas')
@@ -958,16 +962,18 @@ function go(n){
   'Café stop. COROS estimated '+number(totalCalories)+' kcal, about '+Math.round(totalCalories/snacks[snackIndex].kcal)+' '+snacks[snackIndex].name.toLowerCase()+'.',
   'Fastest ride average: '+fastestAverage.toFixed(1)+' km/h, about as fast as a '+avgAnimal.animal.toLowerCase()+' ('+avgAnimal.benchmark.toLowerCase()+'). Recorded peak: '+recordedPeak.toFixed(1)+' km/h, about as fast as a '+peakAnimal.animal.toLowerCase()+' ('+peakAnimal.benchmark.toLowerCase()+').',
   fmtRideDate(longest.date)+'. Your longest ride was '+distance(longest.km)+' km'+(route.length>1?', with an animated route map.':', no GPS track in this import.')+' That’s '+(longest.km/avgKm).toFixed(1)+' times your average ride.',
-  'Three moments. '+story1.title+': '+story1.line1+' '+story1.line2+' '+story2.title+': '+story2.line1+' '+story2.line2+' '+story3.title+': '+story3.line1+' '+story3.line2,
+  story1.title+'. '+distance(longest.km)+' km. '+story1.line1,
+  story2.title+'. '+number(hardPairGain)+' m. '+(hardPair.length===2?'Two days':'One day')+', '+hardPairShare+'% of your year’s climbing. '+story2.line2,
+  story3.title+'. '+spanDays+' days. '+story3.line1+' '+distance(totalKm)+' km.',
   'Your top five rides. Longest first: '+topRides.map(r=>fmtRideDate(r.date)+' '+distance(r.km)+' km').join(', ')+'. Together '+distance(topFiveKm)+' km, '+topFiveShare+'% of your year.',
   'Month by month. Busiest was '+busiestMonth.label+' with '+Math.round(busiestMonth.km)+' km across '+busiestMonth.rides+' rides.',
   'My ride kit. '+equipment.length+' items.',
   'That’s your 2026. '+riderTitleInfo.title+'. '+distance(totalKm)+' km across '+rides.length+' rides, longest '+distance(longest.km)+' km. About '+co2Kg+' kg of CO₂ saved by riding instead of driving (estimate).',
  ]
  canvas.setAttribute('aria-label',descriptions[page])
- kitDisplay.hidden=page!==12
- if(page===12)renderKit()
- quiz.className=page===12?'kit-action':[6,8,13].includes(page)?'chapter-action':''
+ kitDisplay.hidden=page!==14
+ if(page===14)renderKit()
+ quiz.className=page===14?'kit-action':[6,8,15].includes(page)?'chapter-action':''
  if(page===0){
   if(importedActive)button(quiz,'Back to sample data',clearRideImport)
  }
@@ -977,11 +983,11 @@ function go(n){
   quiz.firstChild.focus({preventScroll:true})
  })
  if(page===8)button(quiz,'Replay route ↻',()=>animateChapter(true))
- if(page===12){
+ if(page===14){
   button(quiz,'Edit ride kit',openKitEditor)
   button(quiz,'Share my ride kit',shareRideKit)
  }
- if(page===13)button(quiz,'Make your own',openRideImport)
+ if(page===15)button(quiz,'Make your own',openRideImport)
  if(page)button(nav,'← Back',()=>go(page-1))
  if(page===0)button(nav,'Wrap my rides',openRideImport,'Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded')
  if(page!==chapters.length-1&&chapters[page]!=='equipment')button(nav,'Share ↑',sharePage)
