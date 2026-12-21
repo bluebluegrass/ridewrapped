@@ -599,7 +599,7 @@ function computeRiderTitle(list){
  return {title:list.length+' riding days',sub:list.length+' rides'}
 }
 const riderTitleInfo=computeRiderTitle(rides)
-// === NEW PAGES: top 5, monthly rhythm, streak, badges (all computed from rides) ===
+// === NEW PAGES: top 5, monthly rhythm, streak (all computed from rides) ===
 const topRides=[...rides].sort((a,b)=>b.km-a.km).slice(0,5)
 const MONTH_NAMES=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 function monthsBetween(a,b){
@@ -629,16 +629,6 @@ const allWeekStarts=[]
 for(let t=activeWeekStarts[0];t<=activeWeekStarts[activeWeekStarts.length-1];t+=7*86400000)allWeekStarts.push(t)
 const activeWeekSet=new Set(activeWeekStarts)
 const activeDays=new Set(rides.map(r=>r.date)).size
-const countOver=t=>rides.filter(r=>r.km>=t).length
-const badges=[
- {key:'100',name:'Century Club',earned:longest.km>=100,detail:longest.km>=100?countOver(100)+(countOver(100)===1?' ride':' rides')+' over 100 km':'No ride over 100 km yet'},
- {key:'80',name:'80 km club',earned:countOver(80)>0,detail:countOver(80)>0?countOver(80)+(countOver(80)===1?' ride':' rides')+' over 80 km':'No ride over 80 km yet'},
- {key:'50',name:'50 km club',earned:countOver(50)>0,detail:countOver(50)>0?countOver(50)+(countOver(50)===1?' ride':' rides')+' over 50 km':'No ride over 50 km yet'},
- {key:'1K',name:'1,000 km',earned:totalKm>=1000,detail:totalKm>=1000?distance(totalKm)+' km total':distance(totalKm)+' km of 1,000 km'},
- {key:'Fuji',name:'Mount Fuji',earned:ascent>=fujiElevation,detail:ascent>=fujiElevation?number(ascent)+' m climbed':number(fujiElevation-ascent)+' m to go'},
- {key:String(longestStreak),name:'Week streak',earned:longestStreak>=2,detail:longestStreak>=2?longestStreak+' weeks in a row':'Ride two weeks in a row'},
-]
-const earnedBadges=badges.filter(b=>b.earned).length
 const SHORT_DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 const SHORT_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 function fmtShortDate(d){const dt=new Date(d+'T12:00:00Z');return SHORT_DAYS[dt.getUTCDay()]+', '+SHORT_MONTHS[dt.getUTCMonth()]+' '+dt.getUTCDate()}
@@ -658,27 +648,12 @@ for(let i=0;i<activeWeekStarts.length;i++){
 const streakKm=rides.filter(r=>{const w=weekStartMs(r.date);return w>=streakStart&&w<=streakEnd}).reduce((s,r)=>s+r.km,0)
 let bestWeekStart=activeWeekStarts[0],bestWeekKm=0
 for(const [k,v] of weekKm){if(v>bestWeekKm){bestWeekKm=v;bestWeekStart=k}}
-function firstRideOver(t){const r=sortedRides.find(r=>r.km>=t);return r?fmtShortDate(r.date):null}
-let km1000Date=null;{let acc=0;for(const r of sortedRides){acc+=r.km;if(acc>=1000){km1000Date=fmtShortDate(r.date);break}}}
-badges[0].sub=badges[0].earned?('earned '+firstRideOver(100)):null
-badges[1].sub=badges[1].earned?('earned '+firstRideOver(80)):null
-badges[2].sub=badges[2].earned?('earned '+firstRideOver(50)):null
-badges[3].sub=badges[3].earned?('reached '+km1000Date):null
-badges[4].sub=null
-badges[5].sub=badges[5].earned?fmtShortRange(streakStart,streakEnd+6*86400000):null
-badges[0].progress=Math.min(1,longest.km/100)
-badges[1].progress=Math.min(1,longest.km/80)
-badges[2].progress=Math.min(1,longest.km/50)
-badges[3].progress=Math.min(1,totalKm/1000)
-badges[4].progress=Math.min(1,ascent/fujiElevation)
-badges[5].progress=Math.min(1,longestStreak/2)
-const nextBadge=badges.find(b=>!b.earned)||null
-const chapters = ['cover','passport','distance','elevation','time','calories','speed','longest','top5','monthly','streak','badges','equipment']
+const chapters = ['cover','passport','distance','elevation','time','calories','speed','longest','top5','monthly','streak','equipment']
 function drawWheel(x,y,r,progress){
  km.forEach((value,i)=>arc(x,y,r*(.19+i*.81/(km.length-1)),-tau/4+i*.138,tau*.92*value/longest.km*progress,r*.022,value===longest.km?paper:ink))
 }
 function draw(t){
- const bg=['#e6d4c8',paper,mint,paper,'#e9dcc0',snacks[snackIndex].background,'#dddce5',paper,'#e6d9c8',mint,'#e9dcc0','#e6d4c8','#e6d9c8'][page]
+ const bg=['#e6d4c8',paper,mint,paper,'#e9dcc0',snacks[snackIndex].background,'#dddce5',paper,'#e6d9c8',mint,'#e9dcc0','#e6d9c8'][page]
  box(bg,0,0,1080,1920)
  for(let i=0;i<chapters.length;i++){
   c.globalAlpha=i<=page?1:.22
@@ -806,33 +781,10 @@ function draw(t){
  line('Weekends carry '+Math.round(weekendKm/totalKm*100)+'% of your distance',1260,44,blue)
  line(activeWeekStarts.length+' of '+allWeekStarts.length+' weeks · '+activeDays+' riding days',1420,44)
  }else if(page===11){
- line('Your badges',285,83)
- badges.forEach((b,i)=>{
-  const col=i%2,row=Math.floor(i/2)
-  const x=64+col*492,y=450+row*300
-  const cx=x+80,cy=y+80
-  if(b.earned){c.beginPath();c.arc(cx,cy,62,0,tau);c.fillStyle=accent;c.fill()}
-  else arc(cx,cy,62,0,tau,4,ink)
-  c.textAlign='center'
-  label(b.key,cx,cy+16,42,b.earned?paper:ink,110)
-  c.textAlign='left'
-  label(b.name,x+170,y+62,40,ink,280)
-  label(b.detail,x+170,y+112,34,b.earned?ink:blue,270)
-  if(b.earned&&b.sub)label(b.sub,x+170,y+158,32,blue,270)
-  else if(!b.earned){
-   box('#d7c6a9',x+170,y+146,270,12)
-   box(accent,x+170,y+146,Math.max(6,270*b.progress),12)
-   label(b.detail,x+170,y+190,32,blue,270)
-  }
- })
- line(earnedBadges+' of '+badges.length+' badges earned',1420,48)
- if(nextBadge)line('Next up: '+nextBadge.name+' — '+nextBadge.detail,1520,40,blue)
- else line('Every badge earned.',1520,40,blue)
- }else if(page===12){
   line('My ride kit',305,135)
   label(equipment.length+' '+(equipment.length===1?'item':'items'),64,407,74,accent)
  }
- if(![1,5,7,12].includes(page))line(dataSource+'     •     '+rangeLabel,1690,36)
+ if(![1,5,7,11].includes(page))line(dataSource+'     •     '+rangeLabel,1690,36)
 }
 function savePoster(){
  const poster=document.createElement('canvas')
@@ -870,13 +822,12 @@ function go(n){
   'Your top five rides. Longest first: '+topRides.map(r=>fmtRideDate(r.date)+' '+distance(r.km)+' km').join(', ')+'. Together '+distance(topFiveKm)+' km, '+topFiveShare+'% of your year.',
   'Month by month. Busiest was '+busiestMonth.label+' with '+Math.round(busiestMonth.km)+' km across '+busiestMonth.rides+' rides.',
   'You kept showing up. Longest streak '+longestStreak+' weeks in a row ('+fmtShortRange(streakStart,streakEnd+6*86400000)+', '+distance(streakKm)+' km), '+activeWeekStarts.length+' weeks with at least one ride, '+activeDays+' riding days. Best week '+fmtShortRange(bestWeekStart,bestWeekStart+6*86400000)+', '+distance(bestWeekKm)+' km.',
-  'Your badges. '+earnedBadges+' of '+badges.length+' earned.'+(nextBadge?' Next: '+nextBadge.name+', '+nextBadge.detail+'.':''),
   'My ride kit. '+equipment.length+' items.',
  ]
  canvas.setAttribute('aria-label',descriptions[page])
- kitDisplay.hidden=page!==12
- if(page===12)renderKit()
- quiz.className=page===12?'kit-action':[5,7].includes(page)?'chapter-action':''
+ kitDisplay.hidden=page!==11
+ if(page===11)renderKit()
+ quiz.className=page===11?'kit-action':[5,7].includes(page)?'chapter-action':''
  if(page===0){
   button(quiz,'Import your rides ↓',openRideImport)
   if(importedActive)button(quiz,'Back to sample data',clearRideImport)
@@ -887,7 +838,7 @@ function go(n){
   quiz.firstChild.focus({preventScroll:true})
  })
  if(page===7)button(quiz,'Replay route ↻',()=>animateChapter(true))
- if(page===12){
+ if(page===11){
   button(quiz,'Edit ride kit',openKitEditor)
   button(quiz,'Share my ride kit',shareRideKit)
  }
