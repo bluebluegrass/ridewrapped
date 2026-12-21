@@ -41,9 +41,8 @@ a.kit-item:hover .kit-name,a.kit-item:focus-visible .kit-name{text-decoration:un
 .kit-field input,.kit-field select{width:100%;min-height:36px;font:inherit;padding:5px 8px;color:#2c3435;background:#fffaf0;border:1px solid #ab9e8d;border-radius:5px}
 .kit-field button{justify-self:end}
 #kit-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#import-corner{position:absolute;top:8%;right:6%;z-index:5;min-height:0;flex:none;width:auto;padding:1cqw 3cqw;font-size:3.4cqw;background:rgba(246,239,227,.88);color:#2c3435;border:1.5px solid #2c3435;border-radius:20cqw}
 </style>
-<main><canvas width="1080" height="1920" role="img" aria-live="polite"></canvas><div id="kit-display" hidden></div><div id="kit-status" role="status"></div><section></section><nav></nav><button id="import-corner" type="button" title="Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded">Import ↓</button></main>
+<main><canvas width="1080" height="1920" role="img" aria-live="polite"></canvas><div id="kit-display" hidden></div><div id="kit-status" role="status"></div><section></section><nav></nav></main>
 <dialog id="kit-editor" aria-labelledby="kit-editor-title">
  <form id="kit-form">
   <header><h2 id="kit-editor-title">Edit your ride kit</h2><button type="button" id="cancel-kit">Cancel</button></header>
@@ -67,8 +66,7 @@ const destinations = [
  ]},
 ]
 const paper='#f6efe3',ink='#2c3435',red='#b87865',mint='#d9e3da',blue='#465f6c',accent='#874738'
-const canvas=document.querySelector('canvas'),nav=document.querySelector('nav'),quiz=document.querySelector('section'),importCorner=document.querySelector('#import-corner')
-importCorner.onclick=openRideImport
+const canvas=document.querySelector('canvas'),nav=document.querySelector('nav'),quiz=document.querySelector('section')
 let c=canvas.getContext('2d')
 const SAMPLE_RIDES = [{"date":"2026-07-23","km":19.79,"seconds":3269,"kcal":452,"gain":29,"avg":21.8,"peak":37.0692},{"date":"2026-07-25","km":65.89,"seconds":10845,"kcal":1664,"gain":92,"avg":21.9,"peak":31.168799999999997},{"date":"2026-07-28","km":20.11,"seconds":3344,"kcal":434,"gain":23,"avg":21.7,"peak":32.6088},{"date":"2026-07-29","km":44.64,"seconds":6830,"kcal":1076,"gain":40,"avg":23.5,"peak":35.488800000000005},{"date":"2026-08-03","km":20.64,"seconds":3462,"kcal":439,"gain":20,"avg":21.5,"peak":32.6808},{"date":"2026-08-06","km":27.56,"seconds":4807,"kcal":548,"gain":77,"avg":20.6,"peak":34.7688},{"date":"2026-08-09","km":89.9,"seconds":15494,"kcal":2104,"gain":141,"avg":20.9,"peak":36.5004},{"date":"2026-08-16","km":108.86,"seconds":18455,"kcal":2766,"gain":243,"avg":21.2,"peak":36.4716},{"date":"2026-08-18","km":41.71,"seconds":7117,"kcal":993,"gain":41,"avg":21.1,"peak":32.428799999999995},{"date":"2026-08-22","km":60.86,"seconds":9345,"kcal":1487,"gain":60,"avg":23.5,"peak":32.9112},{"date":"2026-08-25","km":22.98,"seconds":3603,"kcal":619,"gain":28,"avg":23.0,"peak":30.5892},{"date":"2026-08-30","km":37.41,"seconds":6057,"kcal":1050,"gain":66,"avg":22.2,"peak":34.9308},{"date":"2026-09-06","km":65.92,"seconds":9980,"kcal":1745,"gain":111,"avg":23.8,"peak":34.9092},{"date":"2026-09-20","km":58.44,"seconds":9928,"kcal":1511,"gain":312,"avg":21.2,"peak":35.6112},{"date":"2026-09-27","km":49.13,"seconds":8677,"kcal":1246,"gain":203,"avg":20.4,"peak":33.5484},{"date":"2026-10-04","km":46.93,"seconds":7401,"kcal":1262,"gain":59,"avg":22.8,"peak":33.5916},{"date":"2026-10-10","km":1.99,"seconds":408,"kcal":51,"gain":8,"avg":17.6,"peak":25.250400000000003},{"date":"2026-10-11","km":21.86,"seconds":3481,"kcal":573,"gain":25,"avg":22.6,"peak":33.1416},{"date":"2026-10-12","km":23.87,"seconds":3641,"kcal":627,"gain":21,"avg":23.6,"peak":33.3504},{"date":"2026-10-14","km":20.4,"seconds":3117,"kcal":551,"gain":28,"avg":23.6,"peak":33.03},{"date":"2026-10-15","km":20.18,"seconds":2959,"kcal":534,"gain":26,"avg":24.6,"peak":34.7688},{"date":"2026-10-31","km":58.27,"seconds":9787,"kcal":1440,"gain":85,"avg":21.4,"peak":35.1792},{"date":"2026-11-07","km":82.37,"seconds":13738,"kcal":1939,"gain":72,"avg":21.6,"peak":34.2108},{"date":"2026-11-17","km":28.54,"seconds":9327,"kcal":1156,"gain":565,"avg":11.0,"peak":40.071600000000004},{"date":"2026-11-18","km":45.37,"seconds":11961,"kcal":1683,"gain":993,"avg":13.7,"peak":41.140800000000006},{"date":"2026-11-28","km":19.91,"seconds":3529,"kcal":637,"gain":30,"avg":20.3,"peak":30.96},{"date":"2026-12-05","km":64.62,"seconds":10706,"kcal":1674,"gain":84,"avg":21.7,"peak":35.3088},{"date":"2026-12-13","km":62.34,"seconds":12946,"kcal":1798,"gain":147,"avg":17.3,"peak":34.171200000000006},{"date":"2026-12-20","km":69.5,"seconds":11663,"kcal":1771,"gain":70,"avg":21.5,"peak":33.5304},{"date":"2026-12-21","km":20.52,"seconds":3756,"kcal":496,"gain":16,"avg":19.7,"peak":27.1}]
 // Imported rides (GPX/TCX, parsed locally in this browser) replace the sample
@@ -735,7 +733,7 @@ function draw(t){
  if(page===0){
  drawWheel(540,994,400,t);line('RIDE',390,285);line('WRAPPED',570,204)
  label(rides.length+' rides',64,1540,156,accent);if(importNote)label(importNote,64,1630,44,accent)
- else line(importedActive?'Your imported rides · tap Import to change':'Tap Import ↑ to wrap your own rides',1630,49)
+ else line(importedActive?'Your imported rides':'Nothing leaves your device',1630,49)
  }else if(page===1){
  line('Your cycling passport',285,83)
  label(importedActive?rides.length+' rides':destinations.length+' countries',64,520,152,accent)
@@ -878,11 +876,11 @@ function savePoster(){
  link.click()
 }
 
-function button(parent,s,f){let b=document.createElement('button');b.textContent=s;b.onclick=f;parent.append(b)}
+function button(parent,s,f,title){let b=document.createElement('button');b.textContent=s;b.onclick=f;if(title)b.title=title;parent.append(b)}
 function go(n){
  page=Math.max(0,Math.min(chapters.length-1,n));nav.replaceChildren();quiz.replaceChildren()
  const descriptions = [
-  'Ride Wrapped 2026 through December 21. '+rides.length+' rides across two countries.',
+  'Ride Wrapped 2026 through December 21. '+rides.length+' rides across two countries. Use the Wrap my rides button to make your own from your .gpx, .tcx or .fit files — nothing is uploaded.',
   'Cycling passport. '+destinations.map(({country,cities})=>country+': '+cities.map(city=>city.name).join(', ')).join('. ')+'.',
   distance(totalKm)+' km. '+(totalKm>=destCity.dist?('Enough to reach '+destCity.name+' from '+homeCity.name+' as the crow flies, with about '+Math.round(totalKm-destCity.dist)+' km to spare.'):('That is '+Math.round(totalKm/destCity.dist*100)+'% of the way from '+homeCity.name+' to '+destCity.name+' as the crow flies.')),
   number(ascent)+' metres of cumulative climbing, '+(ascent>=peakInfo.elev?((ascent/peakInfo.elev).toFixed(1)+' times '+peakInfo.name+'’s '+number(peakInfo.elev)+' metres.'):((peakInfo.elev-ascent)+' metres shy of '+peakInfo.name+' ('+number(peakInfo.elev)+' m).'))+(countryLine?' '+countryLine:''),
@@ -897,7 +895,6 @@ function go(n){
  ]
  canvas.setAttribute('aria-label',descriptions[page])
  kitDisplay.hidden=page!==11
- importCorner.hidden=page!==0
  if(page===11)renderKit()
  quiz.className=page===11?'kit-action':[5,7].includes(page)?'chapter-action':''
  if(page===0){
@@ -914,6 +911,7 @@ function go(n){
   button(quiz,'Share my ride kit',shareRideKit)
  }
  if(page)button(nav,'← Back',()=>go(page-1))
+ if(page===0)button(nav,'Wrap my rides',openRideImport,'Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded')
  if(page===chapters.length-1){
   button(nav,'Replay',()=>{snackIndex=0;go(0)})
   button(nav,'Save poster ↓',savePoster)
