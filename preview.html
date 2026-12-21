@@ -1,0 +1,721 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ride Wrapped • 2026 through Dec 21</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e4dfd6;display:grid;place-items:center;min-height:100vh;min-height:100dvh}
+main{width:min(100vw,56.25vh);width:min(100vw,56.25dvh);position:relative;container-type:inline-size}
+canvas{width:100%;display:block}nav,section{display:flex;position:absolute;left:6%;right:6%;gap:2cqw;bottom:2%}
+button{color:#2c3435;background:#f6efe3;border:2px solid #2c3435;font:bold 4.2cqw "Avenir Next",sans-serif;border-radius:20cqw;min-height:max(44px,12cqw);flex:1;cursor:pointer}
+button:last-child{background:#2c3435;color:#f6efe3;flex:2}button:focus-visible{outline:4px solid #a9614e}
+section{bottom:13%}section button:last-child{flex:1;background:#f6efe3;color:#2c3435}
+section.chapter-action{bottom:13%;justify-content:center}section.chapter-action button{background:#465f6c;color:#f6efe3;border-color:#465f6c}
+#kit-display{position:absolute;inset:22% 6% 21.3%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:0 3cqw;overflow:auto;scrollbar-width:thin;font-family:"Avenir Next",sans-serif}
+#kit-display[hidden]{display:none}
+section.kit-action{bottom:12%;gap:3cqw}
+section.kit-action button{min-height:40px;padding:0 8px;font-size:max(11px,3.6cqw);background:transparent;color:#465f6c;border:1px solid #465f6c;flex:0 1 43%}
+section.kit-action button:last-child{background:#465f6c;color:#f6efe3;flex:1}
+section.kit-action button:disabled{opacity:.7;cursor:progress}
+.kit-item{display:flex;flex-direction:column;align-items:flex-start;color:#2c3435;text-decoration:none;padding:.75cqw 0 .85cqw;border-top:1px solid #ad9f8c;min-width:0}
+.kit-hero{grid-column:1/-1}
+a.kit-item:hover .kit-name,a.kit-item:focus-visible .kit-name{text-decoration:underline}
+.kit-category{display:block;color:#874738;font-size:2.6cqw;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.kit-name{display:block;font-size:3.4cqw;line-height:1.13;font-weight:750;overflow-wrap:anywhere}
+.kit-item img{order:-1;width:100%;height:15.5cqw;object-fit:contain;display:block;margin:0 0 .4cqw}
+.kit-hero img{height:21cqw}
+.kit-component{grid-column:1/-1;display:grid;grid-template-columns:30% minmax(0,1fr);align-items:baseline;gap:2cqw;padding:1.55cqw 0}
+.kit-component.has-photo{grid-template-columns:24% minmax(0,1fr) 24%;align-items:center;padding:.5cqw 0}
+.kit-component.has-photo .kit-category{grid-column:1;grid-row:1}
+.kit-component.has-photo .kit-name{grid-column:2;grid-row:1}
+.kit-component.has-photo img{grid-column:3;grid-row:1;height:11cqw;margin:0;mix-blend-mode:multiply}
+.kit-empty{grid-column:1/-1;font-size:4cqw}
+#kit-editor{width:min(92vw,460px);max-height:88dvh;padding:0;border:1px solid #b5a68e;border-radius:12px;background:#f6efe3;color:#2c3435;font:16px "Avenir Next",sans-serif}
+#kit-editor::backdrop{background:#2c343596}
+#kit-form{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:87dvh}
+#kit-form header,#kit-form footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px}
+#kit-form header{border-bottom:1px solid #b5a68e}
+#kit-form footer{border-top:1px solid #b5a68e}
+#kit-form h2{margin:0;font-size:21px}
+#kit-fields{overflow:auto;padding:12px 16px}
+#kit-form button{font:700 14px "Avenir Next",sans-serif;padding:0 12px;min-height:44px;flex:none}
+.kit-field{min-width:0;margin:0 0 12px;padding:10px;border:1px solid #b5a68e;border-radius:8px;display:grid;gap:8px}
+.kit-field label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.kit-field input,.kit-field select{width:100%;min-height:36px;font:inherit;padding:5px 8px;color:#2c3435;background:#fffaf0;border:1px solid #ab9e8d;border-radius:5px}
+.kit-field button{justify-self:end}
+#kit-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<main><canvas width="1080" height="1920" role="img" aria-live="polite"></canvas><div id="kit-display" hidden></div><div id="kit-status" role="status"></div><section></section><nav></nav></main>
+<dialog id="kit-editor" aria-labelledby="kit-editor-title">
+ <form id="kit-form">
+  <header><h2 id="kit-editor-title">Edit your ride kit</h2><button type="button" id="cancel-kit">Cancel</button></header>
+  <div id="kit-fields"></div>
+  <footer><button type="button" id="add-gear">Add item</button><button type="submit">Save kit</button></footer>
+ </form>
+</dialog>
+<script src="kit-share-photos.js"></script>
+<script>
+const destinations = [
+ {country:'Netherlands', cities:[
+  {name:'Amsterdam',point:[503,166],callout:[620,118],align:'left'},
+  {name:'Haarlem',point:[493,166],callout:[385,118],align:'right'},
+  {name:'Rotterdam',point:[487,195],callout:[620,267],align:'left'},
+  {name:'The Hague',point:[480,185],callout:[385,267],align:'right'},
+ ]},
+ {country:'Spain', cities:[
+  {name:'Altea',point:[310,938],callout:[443,890],align:'left'},
+  {name:'La Nucía',point:[307,938],callout:[220,1008],align:'right'},
+ ]},
+]
+const paper='#f6efe3',ink='#2c3435',red='#b87865',mint='#d9e3da',blue='#465f6c',accent='#874738'
+const canvas=document.querySelector('canvas'),nav=document.querySelector('nav'),quiz=document.querySelector('section')
+let c=canvas.getContext('2d')
+const rides = [{"date":"2026-07-23","km":19.79,"seconds":3269,"kcal":452,"gain":29,"avg":21.8,"peak":37.0692},{"date":"2026-07-25","km":65.89,"seconds":10845,"kcal":1664,"gain":92,"avg":21.9,"peak":31.168799999999997},{"date":"2026-07-28","km":20.11,"seconds":3344,"kcal":434,"gain":23,"avg":21.7,"peak":32.6088},{"date":"2026-07-29","km":44.64,"seconds":6830,"kcal":1076,"gain":40,"avg":23.5,"peak":35.488800000000005},{"date":"2026-08-03","km":20.64,"seconds":3462,"kcal":439,"gain":20,"avg":21.5,"peak":32.6808},{"date":"2026-08-06","km":27.56,"seconds":4807,"kcal":548,"gain":77,"avg":20.6,"peak":34.7688},{"date":"2026-08-09","km":89.9,"seconds":15494,"kcal":2104,"gain":141,"avg":20.9,"peak":36.5004},{"date":"2026-08-16","km":108.86,"seconds":18455,"kcal":2766,"gain":243,"avg":21.2,"peak":36.4716},{"date":"2026-08-18","km":41.71,"seconds":7117,"kcal":993,"gain":41,"avg":21.1,"peak":32.428799999999995},{"date":"2026-08-22","km":60.86,"seconds":9345,"kcal":1487,"gain":60,"avg":23.5,"peak":32.9112},{"date":"2026-08-25","km":22.98,"seconds":3603,"kcal":619,"gain":28,"avg":23.0,"peak":30.5892},{"date":"2026-08-30","km":37.41,"seconds":6057,"kcal":1050,"gain":66,"avg":22.2,"peak":34.9308},{"date":"2026-09-06","km":65.92,"seconds":9980,"kcal":1745,"gain":111,"avg":23.8,"peak":34.9092},{"date":"2026-09-20","km":58.44,"seconds":9928,"kcal":1511,"gain":312,"avg":21.2,"peak":35.6112},{"date":"2026-09-27","km":49.13,"seconds":8677,"kcal":1246,"gain":203,"avg":20.4,"peak":33.5484},{"date":"2026-10-04","km":46.93,"seconds":7401,"kcal":1262,"gain":59,"avg":22.8,"peak":33.5916},{"date":"2026-10-10","km":1.99,"seconds":408,"kcal":51,"gain":8,"avg":17.6,"peak":25.250400000000003},{"date":"2026-10-11","km":21.86,"seconds":3481,"kcal":573,"gain":25,"avg":22.6,"peak":33.1416},{"date":"2026-10-12","km":23.87,"seconds":3641,"kcal":627,"gain":21,"avg":23.6,"peak":33.3504},{"date":"2026-10-14","km":20.4,"seconds":3117,"kcal":551,"gain":28,"avg":23.6,"peak":33.03},{"date":"2026-10-15","km":20.18,"seconds":2959,"kcal":534,"gain":26,"avg":24.6,"peak":34.7688},{"date":"2026-10-31","km":58.27,"seconds":9787,"kcal":1440,"gain":85,"avg":21.4,"peak":35.1792},{"date":"2026-11-07","km":82.37,"seconds":13738,"kcal":1939,"gain":72,"avg":21.6,"peak":34.2108},{"date":"2026-11-17","km":28.54,"seconds":9327,"kcal":1156,"gain":565,"avg":11.0,"peak":40.071600000000004},{"date":"2026-11-18","km":45.37,"seconds":11961,"kcal":1683,"gain":993,"avg":13.7,"peak":41.140800000000006},{"date":"2026-11-28","km":19.91,"seconds":3529,"kcal":637,"gain":30,"avg":20.3,"peak":30.96},{"date":"2026-12-05","km":64.62,"seconds":10706,"kcal":1674,"gain":84,"avg":21.7,"peak":35.3088},{"date":"2026-12-13","km":62.34,"seconds":12946,"kcal":1798,"gain":147,"avg":17.3,"peak":34.171200000000006},{"date":"2026-12-20","km":69.5,"seconds":11663,"kcal":1771,"gain":70,"avg":21.5,"peak":33.5304},{"date":"2026-12-21","km":20.52,"seconds":3756,"kcal":496,"gain":16,"avg":19.7,"peak":27.1}]
+const km = rides.map(ride => ride.km)
+const sundayRides = rides.filter(ride => new Date(ride.date).getUTCDay()===0)
+const sunday = sundayRides.reduce((sum,ride) => sum + ride.km,0)
+const longest = rides.reduce((best, ride) => ride.km > best.km ? ride : best)
+const timeLabel = seconds => Math.floor(seconds/3600)+'h '+String(Math.floor(seconds/60)%60).padStart(2,'0')+'m '+String(seconds%60).padStart(2,'0')+'s'
+const distance = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+
+let page=0,frame,routeProgress=0
+const tau=2*Math.PI
+function label(s,x,y,size,color=ink,max=950,face='Avenir Next'){
+ c.font='900 '+size+'px "'+face+'" ,sans-serif';c.fillStyle=color;c.fillText(s,x,y,max)
+}
+function arc(x,y,r,start,length,w,color){
+ c.beginPath();c.arc(x,y,r,start,start+length);c.strokeStyle=color;c.lineWidth=w;c.stroke()
+}
+const totalKm=km.reduce((a,b)=>a+b,0),ascent=rides.reduce((sum,ride)=>sum+ride.gain,0)
+const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:2})
+const baseCity='Amsterdam',barcelonaDistance=1238,fujiElevation=3776
+function shape(color,...pts){
+ c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);c.closePath();c.fillStyle=color;c.fill()
+}
+function box(color,x,y,w,h){c.fillStyle=color;c.fillRect(x,y,w,h)}
+const totalSeconds=rides.reduce((sum,ride)=>sum+ride.seconds,0)
+const tourWinningSeconds = 73*3600+56*60+26
+const tourFraction = totalSeconds/tourWinningSeconds
+const tourWinnerPhoto=new Image()
+tourWinnerPhoto.onload=()=>{if(page===4)draw(1)}
+tourWinnerPhoto.src='tour-2026-pogacar.webp'
+
+function drawTourTime(progress){
+ label('Time in the saddle',64,272,99)
+ label(timeLabel(totalSeconds),64,451,133,accent)
+ const x=64,y=523,width=952,height=575
+ box('#d7c6a9',x,y,width,height)
+ if(tourWinnerPhoto.complete&&tourWinnerPhoto.naturalWidth){
+  const ratio=Math.max(width/tourWinnerPhoto.naturalWidth,height/tourWinnerPhoto.naturalHeight)
+  const sw=width/ratio,sh=height/ratio
+  c.drawImage(tourWinnerPhoto,(tourWinnerPhoto.naturalWidth-sw)/2,(tourWinnerPhoto.naturalHeight-sh)*.72,sw,sh,x,y,width,height)
+ }
+ label('2026 WINNER · TADEJ POGAČAR',64,1170,45)
+ label(timeLabel(tourWinningSeconds),64,1235,56)
+ label(Math.round(100*tourFraction)+'%',56,1482,222,accent,478)
+ label('of one Tour',550,1398,67,ink,455)
+ label('at the winner’s time',550,1472,43,ink,455)
+ box('#d7c6a9',64,1544,952,26)
+ box('#a37821',64,1544,952*Math.min(1,tourFraction)*progress,26)
+}
+const totalCalories=rides.reduce((sum,ride)=>sum+ride.kcal,0)
+const snacks = [
+ {name:'Croissants', emoji:'🥐', kcal:282, background:'#eadbc7', joke:'That’s a lot of crumbs in your jersey.'},
+ {name:'Stroopwafels', emoji:'🧇', kcal:150, background:'#e6d6c6', joke:'Better put another pot of coffee on.'},
+ {name:'Whole pizzas', emoji:'🍕', kcal:864, background:'#ead6d0', joke:'Someone’s going to need a bigger oven.'}
+]
+let snackIndex = 0
+
+function drawCafe(progress){
+ const snack = snacks[snackIndex]
+ const servings = Math.round(totalCalories / snack.kcal)
+ label('The café stop',64,294,116)
+ label(number(totalCalories)+' kcal',64,447,126,accent)
+ label('COROS estimate',64,507,43)
+
+ c.save()
+ c.translate(540,970+(1-progress)*34)
+ c.rotate(-.045)
+ c.scale(.88,.88)
+ box(ink,-427,-460,880,896)
+ box(paper,-449,-482,880,896)
+ c.textAlign='center'
+ label(snack.emoji,0,-170,246,ink,490,'Apple Color Emoji')
+ label('≈ '+Math.round(servings*progress),0,59,252,accent,800)
+ label(snack.name,0,166,83,ink,800)
+ for(let x=-395;x<400;x+=38)box(ink,x,225,19,6)
+ label(snack.kcal+' kcal per serving',0,321,49)
+ c.restore()
+
+ label(snack.joke,64,1460,52)
+}
+const fastestAverage = Math.max(...rides.map(ride=>ride.avg ?? 0))
+const recordedPeak = Math.max(...rides.map(ride=>ride.peak ?? 0))
+const speedComparisons = [
+ {title:'FASTEST RIDE AVERAGE',speed:fastestAverage,animal:'Swimming penguin',benchmark:'Up to 24 km/h',file:'speed-penguin.webp'},
+ {title:'RECORDED PEAK',speed:recordedPeak,animal:'Sprinting wombat',benchmark:'Up to 40 km/h',file:'speed-wombat.webp'},
+]
+for(const row of speedComparisons){
+ row.photo=new Image()
+ row.photo.onload=()=>{if(page===6)draw(1)}
+ row.photo.src=row.file
+}
+
+function drawSpeed(){
+ label('Your top speeds',64,294,105)
+ speedComparisons.forEach(({title,speed,animal,benchmark,photo},index)=>{
+  const y=440+index*610
+  box('#b7b6bd',64,y,952,3)
+  label(title,64,y+118,38,ink,490)
+  label(speed.toFixed(1),56,y+322,185,accent,490)
+  label('km/h',64,y+401,57,accent)
+
+  const x=576,width=440,height=420
+  const top=y+44
+  if(photo.complete&&photo.naturalWidth){
+   const ratio=Math.max(width/photo.naturalWidth,height/photo.naturalHeight)
+   const sourceWidth=width/ratio,sourceHeight=height/ratio
+   c.drawImage(photo,(photo.naturalWidth-sourceWidth)/2,(photo.naturalHeight-sourceHeight)/2,sourceWidth,sourceHeight,x,top,width,height)
+  }
+  label(animal,x,y+524,48,ink,width)
+  label(benchmark,x,y+577,38,blue,width)
+ })
+}
+const route = [[131.4,55.0],[127.3,63.5],[129.2,68.1],[118.0,83.4],[115.9,96.1],[119.2,102.9],[112.4,129.9],[113.6,136.4],[112.7,146.9],[106.0,148.3],[112.5,146.8],[112.7,142.4],[114.6,153.2],[136.0,146.4],[139.2,153.0],[144.1,176.5],[162.5,172.0],[161.2,167.1],[164.0,164.8],[166.6,165.1],[197.7,142.3],[211.2,137.4],[207.0,133.3],[207.8,131.6],[213.6,135.0],[210.9,133.6],[212.1,131.8],[219.8,131.0],[221.5,134.0],[261.5,136.6],[270.3,142.5],[272.2,139.9],[278.7,141.8],[276.4,144.0],[277.4,145.5],[284.6,138.3],[293.1,139.0],[321.9,162.3],[350.7,183.1],[359.8,185.8],[371.8,184.1],[390.8,190.6],[395.7,193.9],[402.1,200.4],[401.0,207.8],[394.3,212.7],[403.1,217.8],[403.3,223.6],[466.3,225.7],[499.3,233.4],[500.8,236.8],[504.7,236.6],[562.3,272.0],[565.2,271.2],[685.1,344.5],[686.7,341.1],[691.2,340.9],[694.1,337.0],[696.5,336.7],[696.6,327.6],[699.3,323.9],[704.7,326.7],[711.0,332.7],[720.1,347.9],[723.0,346.6],[724.8,348.0],[745.3,347.7],[750.5,343.8],[745.1,334.1],[744.0,329.0],[772.1,318.4],[780.1,321.0],[794.8,322.3],[796.1,312.2],[802.7,305.2],[820.8,301.9],[837.2,302.7],[839.3,318.4],[833.5,320.7],[831.6,324.2],[833.3,349.4],[829.4,361.0],[824.3,367.3],[827.3,368.9],[834.8,369.0],[836.1,374.5],[843.0,373.7],[845.9,382.7],[839.9,396.7],[834.9,401.8],[831.2,417.4],[829.1,432.6],[830.6,442.1],[829.2,457.3],[825.0,472.8],[824.3,483.1],[823.8,482.0],[825.8,488.5],[822.2,490.0],[820.4,493.8],[814.8,494.7],[812.2,497.0],[798.4,515.5],[790.9,523.0],[788.6,528.0],[789.7,525.4],[791.5,530.4],[795.9,532.2],[802.4,543.2],[815.5,559.6],[826.8,566.0],[833.4,562.4],[835.5,562.7],[834.9,567.9],[836.3,568.7],[830.0,568.7],[821.0,566.0],[822.3,569.1],[821.3,579.8],[823.1,600.9],[814.4,614.4],[823.6,615.0],[810.9,664.9],[793.4,699.1],[781.2,680.4],[771.3,690.3],[757.2,697.6],[771.7,740.2],[763.2,756.0],[765.0,762.3],[751.7,765.0],[726.1,762.4],[724.7,735.4],[729.8,699.1],[708.4,697.3],[705.7,693.4],[695.8,686.9],[698.5,679.2],[702.6,673.3],[715.4,678.2],[716.7,677.4],[718.6,670.5],[725.4,666.1],[730.8,652.9],[728.2,648.0],[708.5,646.1],[697.3,647.6],[687.4,644.8],[670.5,635.8],[659.3,620.5],[658.4,618.1],[659.9,617.2],[671.4,614.9],[671.2,607.8],[675.6,603.5],[676.2,599.6],[670.9,590.1],[658.6,575.1],[649.8,559.4],[651.6,536.1],[646.8,527.3],[652.1,524.1],[660.6,524.4],[664.2,519.8],[675.7,516.4],[681.1,518.8],[686.7,517.0],[670.3,498.5],[682.5,477.9],[682.0,481.2],[686.5,483.6],[696.0,507.6],[718.8,502.3],[722.0,500.1],[718.6,485.3],[718.7,472.1],[730.2,464.4],[737.5,462.1],[739.8,463.4],[759.4,456.4],[761.3,458.2],[762.4,463.2],[768.6,467.5],[770.8,466.1],[780.2,455.7],[777.6,453.6],[778.0,451.3],[782.9,447.8],[774.0,443.4],[755.0,427.4],[758.5,422.0],[764.8,404.2],[767.3,401.3],[760.3,397.3],[757.5,393.2],[738.2,392.8],[731.0,396.5],[703.9,364.6],[703.7,356.3],[698.7,354.8],[694.2,349.7],[689.0,352.9],[685.0,349.4],[686.7,341.1],[685.8,337.8],[679.7,329.1],[668.9,318.9],[668.0,314.1],[662.1,311.9],[655.5,312.4],[649.5,299.7],[653.5,292.3],[646.3,287.1],[637.5,272.0],[634.9,270.6],[622.0,252.7],[614.3,258.8],[609.9,254.1],[606.1,255.5],[603.0,251.6],[594.3,247.8],[585.1,236.1],[568.1,222.0],[558.6,211.4],[547.3,203.1],[538.2,202.9],[523.2,214.0],[507.8,237.2],[504.6,235.3],[503.0,231.6],[497.1,233.7],[488.0,230.3],[466.8,225.8],[366.3,223.2],[360.1,221.3],[357.5,213.8],[352.0,213.2],[341.8,215.4],[331.7,209.5],[326.3,203.2],[320.5,199.8],[320.8,197.5],[324.8,194.8],[337.8,200.5],[343.1,199.1],[346.9,195.6],[290.0,146.4],[268.7,138.8],[267.0,140.3],[261.4,136.6],[221.2,133.9],[218.0,120.3],[217.9,98.1],[216.0,97.1],[215.5,79.4],[196.0,73.8],[146.0,63.8],[131.6,55.1]]
+const routeMap=new Image()
+routeMap.onload=()=>{if(page===7)draw(routeProgress)}
+routeMap.src='longest-ride-map.webp'
+const routeDistances=[0]
+for(let i=1;i<route.length;i++){
+ const [x,y]=route[i]
+ const [px,py]=route[i-1]
+ routeDistances.push(routeDistances[i-1]+Math.hypot(x-px,y-py))
+}
+function drawRoute(progress){
+ routeProgress=progress
+ c.save()
+ c.translate(64,600)
+ box('#e6e1d7',0,0,952,820)
+ if(routeMap.complete&&routeMap.naturalWidth)c.drawImage(routeMap,0,0)
+ c.lineJoin='round'
+ c.lineCap='round'
+ c.beginPath()
+ route.forEach(([x,y])=>c.lineTo(x,y))
+ c.strokeStyle=paper
+ c.lineWidth=15
+ c.stroke()
+ c.strokeStyle='#888c87'
+ c.lineWidth=5
+ c.stroke()
+
+ const goal=progress*routeDistances[routeDistances.length-1]
+ let x=route[0][0],y=route[0][1]
+ c.beginPath()
+ c.moveTo(x,y)
+ for(let i=1;i<route.length;i++){
+  const portion=Math.min(1,(goal-routeDistances[i-1])/(routeDistances[i]-routeDistances[i-1]||1))
+  const [px,py]=route[i-1]
+  x=px+(route[i][0]-px)*portion
+  y=py+(route[i][1]-py)*portion
+  c.lineTo(x,y)
+  if(portion<1)break
+ }
+ c.strokeStyle=accent
+ c.lineWidth=9
+ c.stroke()
+ function marker([mx,my],text,color){
+  arc(mx,my,14,0,tau,28,paper)
+  arc(mx,my,12,0,tau,24,color)
+  c.textAlign='center'
+  label(text,mx,my+10,27,paper,34)
+  c.textAlign='left'
+ }
+ const first=route[0]
+ const last=route[route.length-1]
+ const sharedMarker=Math.hypot(first[0]-last[0],first[1]-last[1])<30
+ if(sharedMarker)marker(first,progress===1?'F':'S',blue)
+ else{
+  marker(first,'S',blue)
+  marker(last,'F',ink)
+ }
+ if(progress>0&&progress<1){
+  arc(x,y,10,0,tau,19,paper)
+  arc(x,y,8,0,tau,15,accent)
+ }
+ c.restore()
+ label(sharedMarker?'Start and finish overlap':'S  Start      F  Finish',64,1482,36)
+ c.textAlign='right'
+ label('Basemap © Kadaster / PDOK',1016,1482,30,blue)
+ c.textAlign='left'
+}
+const passportMap=new Image()
+passportMap.onload=()=>{if(page===1)draw(1)}
+passportMap.src='passport-map.webp'
+function drawPassportMap(){
+ c.save()
+ c.translate(64,565)
+ box('#e1e9e9',0,0,952,1080)
+ if(passportMap.complete&&passportMap.naturalWidth)c.drawImage(passportMap,0,0)
+ label('NETHERLANDS',545,52,39,ink)
+ label('SPAIN',115,865,39,ink)
+ const cities=destinations.flatMap(group=>group.cities)
+ c.lineJoin='round'
+ for(const {point:[x,y],callout:[lx,ly],align} of cities){
+  const direction=align==='left'?1:-1
+  const elbow=lx-direction*60
+  c.beginPath()
+  c.moveTo(x,y)
+  c.lineTo(elbow,ly)
+  c.lineTo(lx-direction*10,ly)
+  c.lineWidth=7
+  c.strokeStyle=paper
+  c.stroke()
+  c.lineWidth=3
+  c.strokeStyle=blue
+  c.stroke()
+ }
+ for(const {point:[x,y],callout:[lx,ly],align,name} of cities){
+  arc(x,y,6,0,tau,10,accent)
+  c.textAlign=align
+  c.font='900 48px "Avenir Next",sans-serif'
+  c.lineWidth=8
+  c.strokeStyle=paper
+  c.strokeText(name,lx,ly+14)
+  label(name,lx,ly+14,48)
+ }
+ c.restore()
+}
+const groupset = {category:'Groupset',name:'Shimano CUES · 10-speed',url:'https://www.specialized.com/ge/en/allez-shimano-cues/p/4221808',photo:'kit-shimano-cues.webp',alt:'Shimano CUES 2×10 drop-bar shifters, brakes, derailleurs, cassette and chain'}
+const defaultKit = [
+ {category:'Bike',name:'Specialized Allez Shimano CUES',url:'https://www.specialized.com/nl/nl/allez-shimano-cues/p/4221808?color=5444476-4221808',photo:'kit-specialized-allez.webp',alt:'Specialized Allez in California Sunshine'},
+ groupset,
+ {category:'Bike computer',name:'COROS DURA 2 SOLAR',url:'https://www.mantel.com/coros-dura-2-solar',photo:'kit-coros-dura-2.png',alt:'Black COROS DURA 2 SOLAR with its map screen'},
+ {category:'Front light',name:'Magicshine HORI 1300',url:'https://www.bike24.nl/producten/967027?sku=3256290',photo:'kit-hori-1300.png',alt:'Magicshine HORI 1300 front light'},
+ {category:'Rear light',name:'Magicshine SEEMEE 400 ANT+ · Black',url:'https://magicshine.com/products/seemee-400-taillight?variant=47595709235337',photo:'kit-seemee-400.png',alt:'Black Magicshine SEEMEE 400 ANT+ rear light'},
+ {category:'Bottle',name:'Bivo Trio · Order In Chaos',url:'https://drinkbivo.com/products/bivo-trio?variant=50613696757946',photo:'kit-bivo-trio.png',alt:'Blue and purple marbled Bivo Trio Order In Chaos bottle'},
+]
+const componentCategories=['Groupset','Wheelset','Tyres','Pedals','Saddle','Power meter','Handlebar','Stem','Seatpost']
+const gearCategories=['Bike','Bike computer','Bottle',...componentCategories,'Helmet','Jersey','Shoes','Other','Front light','Rear light']
+const kitKey='ride-wrapped-2026-ride-kit-v3'
+const legacyKitKey=['bike','wrapped','2026','ride','kit'].join('-')
+const kitDisplay=document.querySelector('#kit-display')
+const kitEditor=document.querySelector('#kit-editor')
+const kitFields=document.querySelector('#kit-fields')
+const kitStatus=document.querySelector('#kit-status')
+let equipment=defaultKit
+try{
+ const current=localStorage.getItem(kitKey)
+ const v3=current===null?localStorage.getItem(legacyKitKey+'-v3'):null
+ const v2=current===null&&v3===null?localStorage.getItem(legacyKitKey+'-v2'):null
+ const v1=current===null&&v3===null&&v2===null?localStorage.getItem(legacyKitKey):null
+ const saved=JSON.parse(current??v3??v2??v1)
+ if(Array.isArray(saved)){
+  equipment=saved.filter(item=>item&&gearCategories.includes(item.category)&&typeof item.name==='string'&&typeof item.url==='string')
+  const bottle=defaultKit.find(item=>item.category==='Bottle')
+  if(v1!==null&&!equipment.some(item=>item.url===bottle.url||item.name===bottle.name))equipment.push(bottle)
+  const hasAllez=equipment.some(item=>item.category==='Bike'&&item.url===defaultKit[0].url)
+  if(current===null&&v3===null&&hasAllez&&!equipment.some(item=>item.category==='Groupset'))equipment.push(groupset)
+  if(current===null)localStorage.setItem(kitKey,JSON.stringify(equipment))
+ }
+}catch{}
+
+function safeGearUrl(value){
+ try{
+  const url=new URL(value)
+  if(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password)return url.href
+ }catch{}
+ return ''
+}
+
+function orderedEquipment(){
+ return [...equipment].sort((a,b)=>gearCategories.indexOf(a.category)-gearCategories.indexOf(b.category))
+}
+
+function matchingProduct(item){
+ return defaultKit.find(product=>product.name===item.name&&product.url===safeGearUrl(item.url))
+}
+
+function loadSharePhoto(item){
+ const product=matchingProduct(item)
+ if(!product?.photo)return Promise.resolve(null)
+ const source=kitSharePhotos[product.photo.replace(/\.[^.]+$/,'')]
+ if(!source)return Promise.resolve(null)
+ return new Promise(resolve=>{
+  const image=new Image()
+  image.onload=()=>resolve(image)
+  image.onerror=()=>resolve(null)
+  image.src=source
+ })
+}
+
+function isKitComponent(item){
+ return componentCategories.includes(item.category)
+}
+
+function isKitLight(item){
+ return ['Front light','Rear light'].includes(item.category)
+}
+
+function kitCardRowHeight(row){
+ if(row[0].category==='Bike')return 380
+ if(isKitComponent(row[0]))return matchingProduct(row[0])?.photo?164:105
+ return 305
+}
+
+async function makeKitCard(items){
+ const rows=[]
+ for(const item of items){
+  const last=rows[rows.length-1]
+  if(item.category==='Bike'||isKitComponent(item)||!last||last.length===2||
+     last[0].category==='Bike'||isKitComponent(last[0])||isKitLight(last[0])!==isKitLight(item))rows.push([item])
+  else last.push(item)
+ }
+ const card=document.createElement('canvas')
+ card.width=1080
+ card.height=Math.max(700,300+rows.reduce((height,row)=>height+kitCardRowHeight(row),0))
+ const ctx=card.getContext('2d')
+ function text(value,x,y,size,color=ink,width=940){
+  ctx.fillStyle=color
+  ctx.font=`800 ${size}px "Avenir Next",sans-serif`
+  ctx.fillText(value,x,y,width)
+ }
+ ctx.fillStyle='#e6d9c8'
+ ctx.fillRect(0,0,card.width,card.height)
+ text('RIDE WRAPPED  /  2026',64,99,36)
+ text('My ride kit',64,231,123)
+ let y=283
+ if(!rows.length)text('No equipment added yet.',64,y+110,44,blue)
+ for(const row of rows){
+  const hero=row[0].category==='Bike'
+  const images=await Promise.all(row.map(loadSharePhoto))
+  const component=isKitComponent(row[0])
+  const height=kitCardRowHeight(row)
+  for(const [index,item] of row.entries()){
+   const x=64+index*493
+   const width=hero||component?952:459
+   ctx.fillStyle='#ad9f8c'
+   ctx.fillRect(x,y,width,2)
+   const image=images[index]
+   if(image&&component){
+    ctx.save()
+    ctx.globalCompositeOperation='multiply'
+    const fit=Math.min(215/image.naturalWidth,(height-16)/image.naturalHeight)
+    const w=image.naturalWidth*fit,h=image.naturalHeight*fit
+    ctx.drawImage(image,x+width-108-w/2,y+(height-h)/2,w,h)
+    ctx.restore()
+   }else if(image){
+    const fit=Math.min((width-28)/image.naturalWidth,(height-110)/image.naturalHeight)
+    const w=image.naturalWidth*fit,h=image.naturalHeight*fit
+    ctx.drawImage(image,x+(width-w)/2,y+12+(height-110-h)/2,w,h)
+   }
+   if(component){
+    text(item.category.toUpperCase(),x,y+height/2+13,27,accent,240)
+    text(item.name,x+245,y+height/2+13,38,ink,width-245-(image?230:0))
+   }else{
+    text(item.category.toUpperCase(),x,y+height-60,26,accent,width)
+    text(item.name,x,y+height-22,hero?42:36,ink,width)
+   }
+  }
+  y+=height
+ }
+ return new Promise(resolve=>card.toBlob(resolve,'image/png'))
+}
+
+async function shareRideKit(event){
+ const control=event.currentTarget
+ control.disabled=true
+ kitStatus.textContent='Preparing your ride kit card.'
+ try{
+  const png=await makeKitCard(orderedEquipment())
+  if(!png)throw new Error('Could not render the ride kit card')
+  const file=new File([png],'My-Ride-Kit-2026.png',{type:'image/png'})
+  const share={files:[file],title:'My ride kit'}
+  if(navigator.canShare?.(share)&&navigator.share){
+   try{
+    await navigator.share(share)
+    kitStatus.textContent='Ride kit card shared.'
+    return
+   }catch(error){
+    if(error.name==='AbortError')return
+   }
+  }
+  const link=document.createElement('a')
+  link.download=file.name
+  link.href=URL.createObjectURL(file)
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  kitStatus.textContent='Ride kit card downloaded.'
+ }catch{
+  kitStatus.textContent='Could not create the ride kit card. Try again.'
+  control.textContent='Try sharing again'
+ }finally{
+  control.disabled=false
+ }
+}
+
+function renderKit(){
+ kitDisplay.replaceChildren()
+ if(!equipment.length){
+  const empty=document.createElement('p')
+  empty.className='kit-empty'
+  empty.textContent='Add the gear you rode with this year.'
+  kitDisplay.append(empty)
+ }
+ let accessoryCount=0
+ for(const item of orderedEquipment()){
+  const url=safeGearUrl(item.url)
+  const row=document.createElement(url?'a':'div')
+  row.className='kit-item'
+  if(item.category==='Bike')row.classList.add('kit-hero')
+  else if(isKitComponent(item)){
+   row.classList.add('kit-component')
+   accessoryCount=0
+  }else if(isKitLight(item)&&accessoryCount%2){
+   row.style.gridColumnStart='1'
+   accessoryCount=0
+  }else if(!isKitLight(item))accessoryCount++
+  if(url){row.href=url;row.target='_blank';row.rel='noopener noreferrer'}
+  const category=document.createElement('span')
+  category.className='kit-category'
+  category.textContent=item.category
+  const name=document.createElement('strong')
+  name.className='kit-name'
+  name.textContent=item.name
+  row.append(category,name)
+  const verified=matchingProduct(item)
+  if(verified?.photo){
+   row.classList.add('has-photo')
+   const photo=document.createElement('img')
+   photo.src=verified.photo
+   photo.alt=verified.alt
+   row.append(photo)
+  }
+  kitDisplay.append(row)
+ }
+}
+
+function addGearField(item={category:'Other',name:'',url:''}){
+ const row=document.createElement('fieldset')
+ row.className='kit-field'
+ const category=document.createElement('select')
+ for(const option of gearCategories)category.add(new Option(option,option))
+ category.value=item.category
+ const name=document.createElement('input')
+ name.value=item.name
+ name.maxLength=100
+ name.required=true
+ const url=document.createElement('input')
+ url.type='url'
+ url.value=item.url
+ url.placeholder='https://'
+ url.addEventListener('input',()=>url.setCustomValidity(''))
+ function field(title,input){
+  const label=document.createElement('label')
+  label.append(title,input)
+  row.append(label)
+ }
+ field('Category',category)
+ field('Item name',name)
+ field('Product link (optional)',url)
+ const remove=document.createElement('button')
+ remove.type='button'
+ remove.textContent='Remove item'
+ remove.addEventListener('click',()=>row.remove())
+ row.append(remove)
+ kitFields.append(row)
+ return category
+}
+
+function openKitEditor(){
+ kitFields.replaceChildren()
+ equipment.forEach(addGearField)
+ kitEditor.showModal()
+}
+document.querySelector('#cancel-kit').onclick=()=>kitEditor.close()
+document.querySelector('#add-gear').onclick=()=>addGearField().focus()
+document.querySelector('#kit-form').onsubmit=event=>{
+ event.preventDefault()
+ const updated=[]
+ for(const row of kitFields.children){
+  const category=row.querySelector('select').value
+  const [name,url]=row.querySelectorAll('input')
+  if(!name.value.trim()){
+   name.value=''
+   name.reportValidity()
+   return
+  }
+  const link=safeGearUrl(url.value.trim())
+  if(url.value.trim()&&!link){
+   url.setCustomValidity('Enter an http or https product link.')
+   url.reportValidity()
+   return
+  }
+  updated.push({category,name:name.value.trim(),url:link})
+ }
+ equipment=updated
+ try{
+  localStorage.setItem(kitKey,JSON.stringify(equipment))
+  kitStatus.textContent='Ride kit saved in this browser.'
+ }catch{
+  kitStatus.textContent='Ride kit updated for this visit. Browser storage is unavailable.'
+ }
+ renderKit()
+ canvas.setAttribute('aria-label','My ride kit. '+equipment.length+' items.')
+ draw(1)
+ kitEditor.close()
+}
+
+const chapters = ['cover','passport','distance','elevation','time','calories','speed','longest','equipment']
+function drawWheel(x,y,r,progress){
+ km.forEach((value,i)=>arc(x,y,r*(.19+i*.81/(km.length-1)),-tau/4+i*.138,tau*.92*value/longest.km*progress,r*.022,value===longest.km?paper:ink))
+}
+function draw(t){
+ const bg=['#e6d4c8',paper,mint,paper,'#e9dcc0',snacks[snackIndex].background,'#dddce5',paper,'#e6d9c8'][page]
+ box(bg,0,0,1080,1920)
+ for(let i=0;i<chapters.length;i++){
+  c.globalAlpha=i<=page?1:.22
+  box(ink,64+(960/chapters.length)*i,50,960/chapters.length-11,9)
+ }
+ c.globalAlpha=1
+ const line=(s,y,size=54)=>label(s,64,y,size)
+ line('RIDE  /  2026                                          '+String(page+1).padStart(2,'0')+' — '+String(chapters.length).padStart(2,'0'),135,38)
+ if(page===0){
+ drawWheel(540,994,400,t);line('RIDE',390,285);line('WRAPPED',570,204)
+ label(rides.length+' rides',64,1540,156,accent);line('Netherlands and Spain',1630,49)
+ }else if(page===1){
+ line('Your cycling passport',285,83)
+ label(destinations.length+' countries',64,520,152,accent)
+ drawPassportMap()
+ line('Selected places from your GPS tracks',1700,38)
+ c.textAlign='right'
+ label('Natural Earth',1016,1700,30,blue)
+ c.textAlign='left'
+ }else if(page===2){
+ line('Put all your rides end to end.',285,63)
+ label(distance(totalKm)+' km',64,486,157,accent)
+ line('How far could that take you?',568,48)
+ // Canal houses and the Old Port share a single waterline.
+ arc(866,921,117,0,tau,215,red)
+ for(let i=0;i<4;i++){
+ const x=38+111*i,y=[945,796,878,965][i],color=i%2?ink:blue
+ box(color,x,y,102,1230-y)
+ shape(color,[x,y+1],[x+51,y-85],[x+102,y+1])
+ for(let j=y+20;j<1180;j+=64)for(let k=0;k<3;k++)box(paper,x+13+28*k,j,19,37)
+ }
+ shape(ink,[675,1132],[1040,1132],[970,1220],[754,1220])
+ box(ink,860,712,12,440)
+ shape(paper,[842,740],[842,1106],[645,1106])
+ shape(blue,[890,806],[890,1106],[1046,1106])
+ box(blue,0,1218,1080,110)
+ for(let i=0;i<3;i++)for(let x=-90;x<1150;x+=140)box(mint,x+70*(i%2)+45*t,1235+i*33,87,9)
+ c.save();c.beginPath();c.moveTo(103,694);c.quadraticCurveTo(661,473,646,982)
+ c.strokeStyle=ink;c.lineWidth=12;c.setLineDash([17,17]);c.lineDashOffset=-85*t;c.stroke();c.restore()
+ arc(103*(1-t)**2+1322*(1-t)*t+646*t*t,694*(1-t)**2+946*(1-t)*t+982*t*t,16,0,tau,30,ink)
+ line(baseCity+' → Barcelona',1471,85)
+ line('You’d make it with '+Math.round(totalKm-barcelonaDistance)+' km to spare.',1562,47)
+ line('Barcelona is about 1,238 km as the crow flies.',1629,40)
+ }else if(page===3){
+ line('Almost Mount Fuji',305,86)
+ label(number(ascent)+' m',64,520,192,accent)
+ line('Total elevation gain · '+rides.length+' rides',606,47)
+ const sunY=876+55*(1-t)
+ arc(749,sunY,122,0,tau,238,red)
+ shape('#b1b8aa',[0,1232],[174,1122],[277,1183],[407,1093],[568,1184],[780,1110],[1012,1191],[1080,1165],[1080,1290],[0,1290])
+ shape(blue,[30,1270],[187,1183],[300,1086],[406,916],[465,800],[510,788],[564,799],[594,785],[635,810],[716,981],[824,1118],[1050,1270])
+ shape('#71868a',[434,947],[465,800],[510,788],[564,799],[594,785],[635,810],[716,981],[824,1118],[1050,1270],[777,1270],[649,1165],[572,1010],[504,1157],[389,1270],[304,1270])
+ shape(paper,[389,945],[465,800],[510,788],[564,799],[594,785],[635,810],[697,943],[636,903],[603,957],[564,910],[521,941],[475,907],[431,952])
+ box('#d7e2de',0,1270,1080,106)
+ for(let i=0;i<5;i++){
+  const y=1282+i*18
+  box(i%2?paper:'#9aafaf',110+76*i,y,260+65*Math.sin(i),4)
+  box(i%2?'#9aafaf':paper,620-40*i,y+6,115+i*42,4)
+ }
+ label('Just '+number(fujiElevation-ascent)+' m shy.',64,1507,98,accent)
+ line('Mount Fuji stands '+number(fujiElevation)+' m above sea level.',1600,48)
+ }else if(page===4){
+ drawTourTime(t)
+ }else if(page===5){
+ drawCafe(t)
+ }else if(page===6){
+ drawSpeed()
+ }else if(page===7){
+ line('Your longest ride',270,83)
+ label(distance(longest.km)+' km',64,466,182,accent)
+ line('Sunday, August 16 · '+timeLabel(longest.seconds),548,53)
+ drawRoute(t)
+ }else if(page===8){
+  line('My ride kit',305,135)
+  label(equipment.length+' '+(equipment.length===1?'item':'items'),64,407,74,accent)
+ }
+ if(![1,5,7,8].includes(page))line('COROS     •     JAN 1 – DEC 21, 2026',1690,36)
+}
+function savePoster(){
+ const poster=document.createElement('canvas')
+ poster.width=canvas.width
+ poster.height=canvas.height
+ const screenContext=c
+ c=poster.getContext('2d')
+ box(mint,0,0,1080,1920)
+ label('RIDE WRAPPED  /  2026',64,135,38)
+ label('Sunday Rider',64,370,164)
+ label(sundayRides.length+' Sundays. '+distance(sunday)+' km.',64,460,53)
+ drawWheel(540,940,435,1)
+ label(distance(totalKm)+' km',64,1510,158,accent)
+ label(rides.length+' rides    /    Longest '+distance(longest.km)+' km',64,1610,50)
+ label('COROS     •     JAN 1 – DEC 21, 2026',64,1690,36)
+ const link=document.createElement('a')
+ link.download='Ride-Wrapped-2026-through-Dec-21.png'
+ c=screenContext
+ link.href=poster.toDataURL()
+ link.click()
+}
+
+function button(parent,s,f){let b=document.createElement('button');b.textContent=s;b.onclick=f;parent.append(b)}
+function go(n){
+ page=Math.max(0,Math.min(chapters.length-1,n));nav.replaceChildren();quiz.replaceChildren()
+ const descriptions = [
+  'Ride Wrapped 2026 through December 21. '+rides.length+' rides across two countries.',
+  'Cycling passport. '+destinations.map(({country,cities})=>country+': '+cities.map(city=>city.name).join(', ')).join('. ')+'.',
+  distance(totalKm)+' km. Enough to reach Barcelona from Amsterdam as the crow flies with about '+Math.round(totalKm-barcelonaDistance)+' km to spare.',
+  number(ascent)+' metres of cumulative climbing, '+number(fujiElevation-ascent)+' metres shy of Mount Fuji’s summit elevation of '+number(fujiElevation)+' metres above sea level.',
+  timeLabel(totalSeconds)+' in the saddle, '+Math.round(100*tourFraction)+' percent of Tadej Pogačar’s 2026 Tour de France winning time of '+timeLabel(tourWinningSeconds)+'.',
+  'Café stop. COROS estimated '+number(totalCalories)+' kcal, about '+Math.round(totalCalories/snacks[snackIndex].kcal)+' '+snacks[snackIndex].name.toLowerCase()+'.',
+  'Fastest ride average: 24.6 km/h, close to a penguin swimming at up to 24 km/h. Recorded peak: 41.1 km/h, close to a wombat running at up to 40 km/h.',
+  'August 16. Your longest ride was 108.86 km, with an animated COROS route map.',
+  'My ride kit. '+equipment.length+' items.',
+ ]
+ canvas.setAttribute('aria-label',descriptions[page])
+ kitDisplay.hidden=page!==8
+ if(page===8)renderKit()
+ quiz.className=page===8?'kit-action':[5,7].includes(page)?'chapter-action':''
+ if(page===5)button(quiz,'Change snack ↻',()=>{
+  snackIndex=(snackIndex+1)%snacks.length
+  go(5)
+  quiz.firstChild.focus({preventScroll:true})
+ })
+ if(page===7)button(quiz,'Replay route ↻',()=>animateChapter(true))
+ if(page===8){
+  button(quiz,'Edit ride kit',openKitEditor)
+  button(quiz,'Share my ride kit',shareRideKit)
+ }
+ if(page)button(nav,'← Back',()=>go(page-1))
+ if(page===chapters.length-1){
+  button(nav,'Replay',()=>{snackIndex=0;go(0)})
+  button(nav,'Save poster ↓',savePoster)
+ }else button(nav,page===0?'Start my recap →':'Next →',()=>go(page+1))
+ animateChapter()
+}
+function animateChapter(explicitReplay=false){
+ cancelAnimationFrame(frame)
+ const start=performance.now()
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const duration=page===7?9000:820
+ function animate(now){
+  const progress=reducedMotion&&!explicitReplay?1:Math.min(1,Math.max(0,(now-start)/duration))
+  draw(page===7?progress:1-(1-progress)**4)
+  if(progress<1)frame=requestAnimationFrame(animate)
+ }
+ animate(start)
+}
+document.onkeydown=e=>{if(kitEditor.open||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')go(page+1);if(e.key==='ArrowLeft')go(page-1)}
+function openChapter(){go(Math.max(0,chapters.indexOf(location.hash.slice(1))))}
+window.addEventListener('hashchange',openChapter)
+openChapter()
+</script></html>

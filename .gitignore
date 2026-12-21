@@ -1,0 +1,7 @@
+.coros*/
+*.fit
+*.tcx
+*.gpx
+.env
+.env.*
+.DS_Store
