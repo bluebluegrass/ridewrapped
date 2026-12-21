@@ -3,11 +3,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e4dfd6;display:grid;place-items:center;min-height:100vh;min-height:100dvh}
 main{width:min(100vw,56.25vh);width:min(100vw,56.25dvh);position:relative;container-type:inline-size}
-canvas{width:100%;display:block}nav,section{display:flex;position:absolute;left:6%;right:6%;gap:2cqw;bottom:2%}
+canvas{width:100%;display:block;touch-action:pan-y}nav,section{display:flex;position:absolute;left:6%;right:6%;gap:2cqw;bottom:2%}
 button{color:#2c3435;background:#f6efe3;border:2px solid #2c3435;font:bold 4.2cqw "Avenir Next",sans-serif;border-radius:20cqw;min-height:max(44px,12cqw);flex:1;cursor:pointer}
 button:last-child{background:#2c3435;color:#f6efe3;flex:2}button:focus-visible{outline:4px solid #a9614e}
 section{bottom:13%}section button:last-child{flex:1;background:#f6efe3;color:#2c3435}
-section.chapter-action{bottom:13%;justify-content:center}section.chapter-action button{background:#465f6c;color:#f6efe3;border-color:#465f6c}
+section.chapter-action{bottom:13%;justify-content:center}
+nav{justify-content:space-between}nav button.nav-arrow,nav button.nav-icon{flex:none;width:12cqw;min-height:12cqw;border-radius:50%;padding:0;font-size:5cqw}section.chapter-action button{background:#465f6c;color:#f6efe3;border-color:#465f6c;flex:none;width:auto;padding:0 5cqw;min-height:10cqw;font-size:3.6cqw}
 #kit-display{position:absolute;inset:22% 6% 21.3%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:0 3cqw;overflow:auto;scrollbar-width:thin;font-family:"Avenir Next",sans-serif}
 #kit-display[hidden]{display:none}
 section.kit-action{bottom:12%;gap:3cqw}
@@ -702,10 +703,6 @@ const steepest=rides.reduce((a,b)=>b.gain>a.gain?b:a)
 const avgKm=totalKm/rides.length
 const countOver50=rides.filter(r=>r.km>=50).length,countOver80=rides.filter(r=>r.km>=80).length,countOver100=rides.filter(r=>r.km>=100).length
 const co2Kg=Math.round(totalKm*0.12/10)*10
-const NUMWORDS=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve']
-const firstRide=sortedRides[0],lastRide=sortedRides[sortedRides.length-1]
-const spanDays=Math.round((new Date(lastRide.date+'T12:00:00Z')-new Date(firstRide.date+'T12:00:00Z'))/86400000)
-const spanMonths=Math.max(1,Math.round(spanDays/30.4))
 const prevBest=rides.filter(r=>r.date<longest.date).reduce((a,b)=>b.km>a.km?b:a,{km:0,date:''})
 const broke100=longest.km>=100&&prevBest.km>0&&prevBest.km<100
 const story1={
@@ -734,20 +731,12 @@ const story2={
  line1:number(hardPairGain)+' m in '+(hardPair.length===2?'two days':'one day')+' — '+hardPairShare+'% of your year’s climbing.',
  line2:'At '+pairAvg+' km/h — your usual is '+overallAvg+'.'
 }
-const spanTitle=spanMonths<=6?(NUMWORDS[spanMonths]||spanMonths)+' months, not twelve':(spanMonths>=12?'A full year':'Your year in '+spanMonths+' months')
-const firstMs=new Date(firstRide.date+'T12:00:00Z').getTime(),lastMs=new Date(lastRide.date+'T12:00:00Z').getTime()
-const story3={
- title:spanTitle,
- date:fmtShortRange(firstMs,lastMs).toUpperCase(),
- line1:spanMonths<=6?('Your whole year happened in '+spanMonths+' months.'):('From your first ride to your last.'),
- line2:distance(totalKm)+' km in '+spanDays+' days.'
-}
-const chapters = ['cover','title','passport','distance','elevation','time','calories','speed','longest','moment1','moment2','moment3','top5','monthly','equipment','closing']
+const chapters = ['cover','title','passport','distance','elevation','time','calories','speed','longest','moment1','moment2','top5','monthly','equipment','closing']
 function drawWheel(x,y,r,progress){
  km.forEach((value,i)=>arc(x,y,r*(.19+i*.81/(km.length-1)),-tau/4+i*.138,tau*.92*value/longest.km*progress,r*.022,value===longest.km?paper:ink))
 }
 function draw(t){
- const bg=['#e6d4c8',mint,paper,mint,paper,'#e9dcc0',snacks[snackIndex].background,'#dddce5',paper,mint,paper,mint,'#e6d9c8',mint,'#e6d9c8','#e6d4c8'][page]
+ const bg=['#e6d4c8',mint,paper,mint,paper,'#e9dcc0',snacks[snackIndex].background,'#dddce5',paper,mint,paper,'#e6d9c8',mint,'#e6d9c8','#e6d4c8'][page]
  box(bg,0,0,1080,1920)
  for(let i=0;i<chapters.length;i++){
   c.globalAlpha=i<=page?1:.22
@@ -758,7 +747,7 @@ function draw(t){
  line('RIDE  /  2026                                          '+String(page+1).padStart(2,'0')+' — '+String(chapters.length).padStart(2,'0'),135,38)
  if(autoPaused){c.textAlign='right';label('Paused',1016,200,30,accent);c.textAlign='left'}
  if(page===0){
- drawWheel(540,994,400,t);line('RIDE',390,285);line('WRAPPED',570,204)
+ drawWheel(540,994,400,t);line('RIDE',370,285);line('WRAPPED',570,204)
  label(rides.length+' rides',64,1540,156,accent);if(importNote)label(importNote,64,1630,44,accent)
  else line(importedActive?'Your imported rides':'Nothing leaves your device',1630,49)
  }else if(page===1){
@@ -850,12 +839,6 @@ function draw(t){
  line((hardPair.length===2?'Two days':'One day')+', '+hardPairShare+'% of your year’s climbing.',640,44)
  line(story2.line2,700,44)
  }else if(page===11){
- line(story3.title,270,83)
- label(spanDays+' days',64,466,182,accent)
- line(fmtShortRange(firstMs,lastMs),548,53)
- line(story3.line1,640,44)
- line(distance(totalKm)+' km.',700,44)
- }else if(page===12){
  line('Your top five rides',285,83)
  line('Longest first',380,44,blue)
  topRides.forEach((ride,i)=>{
@@ -869,7 +852,7 @@ function draw(t){
   c.textAlign='left'
  })
  line('Top five: '+distance(topFiveKm)+' km · '+topFiveShare+'% of your year.',1500,40)
- }else if(page===13){
+ }else if(page===12){
  line('The shape of your year',285,83)
  const chartX=64,chartW=952,chartTop=480,chartH=760
  const maxKm=Math.max(...monthlyStats.map(m=>m.km),1)
@@ -883,10 +866,10 @@ function draw(t){
  })
  line('Busiest: '+busiestMonth.label+' · '+Math.round(busiestMonth.km)+' km in '+busiestMonth.rides+(busiestMonth.rides===1?' ride':' rides')+'.',1500,52)
  line('One bar per month, from your first ride to your last.',1600,40)
- }else if(page===14){
+ }else if(page===13){
   line('My ride kit',305,135)
   label(equipment.length+' '+(equipment.length===1?'item':'items'),64,407,74,accent)
- }else if(page===15){
+ }else if(page===14){
  line('That’s your 2026',270,83)
  label(riderTitleInfo.title,64,470,164)
  label(riderTitleInfo.sub,64,560,53)
@@ -896,7 +879,7 @@ function draw(t){
  line(countOver50+' rides over 50 km · '+countOver80+' over 80 · '+countOver100+' over 100.',1180,44)
  line('≈'+co2Kg+' kg CO₂ saved by riding instead of driving.',1260,40)
  }
- if(![2,6,8,14].includes(page))line(dataSource+'     •     '+rangeLabel,1690,36)
+ if(![2,6,8,13].includes(page))line(dataSource+'     •     '+rangeLabel,1690,36)
 }
 function savePoster(){
  const poster=document.createElement('canvas')
@@ -949,7 +932,7 @@ canvas.addEventListener('pointerup',e=>{
  }
 })
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(autoTimer);else scheduleAuto()})
-function button(parent,s,f,title){let b=document.createElement('button');b.textContent=s;b.onclick=f;if(title)b.title=title;parent.append(b)}
+function button(parent,s,f,title,cls){let b=document.createElement('button');b.textContent=s;b.onclick=f;if(title){b.title=title;b.setAttribute('aria-label',title)}if(cls)b.className=cls;parent.append(b)}
 function go(n){
  page=Math.max(0,Math.min(chapters.length-1,n));nav.replaceChildren();quiz.replaceChildren()
  const descriptions = [
@@ -964,16 +947,15 @@ function go(n){
   fmtRideDate(longest.date)+'. Your longest ride was '+distance(longest.km)+' km'+(route.length>1?', with an animated route map.':', no GPS track in this import.')+' That’s '+(longest.km/avgKm).toFixed(1)+' times your average ride.',
   story1.title+'. '+distance(longest.km)+' km. '+story1.line1,
   story2.title+'. '+number(hardPairGain)+' m. '+(hardPair.length===2?'Two days':'One day')+', '+hardPairShare+'% of your year’s climbing. '+story2.line2,
-  story3.title+'. '+spanDays+' days. '+story3.line1+' '+distance(totalKm)+' km.',
   'Your top five rides. Longest first: '+topRides.map(r=>fmtRideDate(r.date)+' '+distance(r.km)+' km').join(', ')+'. Together '+distance(topFiveKm)+' km, '+topFiveShare+'% of your year.',
   'Month by month. Busiest was '+busiestMonth.label+' with '+Math.round(busiestMonth.km)+' km across '+busiestMonth.rides+' rides.',
   'My ride kit. '+equipment.length+' items.',
   'That’s your 2026. '+riderTitleInfo.title+'. '+distance(totalKm)+' km across '+rides.length+' rides, longest '+distance(longest.km)+' km. About '+co2Kg+' kg of CO₂ saved by riding instead of driving (estimate).',
  ]
  canvas.setAttribute('aria-label',descriptions[page])
- kitDisplay.hidden=page!==14
- if(page===14)renderKit()
- quiz.className=page===14?'kit-action':[6,8,15].includes(page)?'chapter-action':''
+ kitDisplay.hidden=page!==13
+ if(page===13)renderKit()
+ quiz.className=page===13?'kit-action':[6,8,14].includes(page)?'chapter-action':''
  if(page===0){
   if(importedActive)button(quiz,'Back to sample data',clearRideImport)
  }
@@ -982,19 +964,19 @@ function go(n){
   go(5)
   quiz.firstChild.focus({preventScroll:true})
  })
- if(page===8)button(quiz,'Replay route ↻',()=>animateChapter(true))
- if(page===14){
+ if(page===13){
   button(quiz,'Edit ride kit',openKitEditor)
   button(quiz,'Share my ride kit',shareRideKit)
  }
- if(page===15)button(quiz,'Make your own',openRideImport)
- if(page)button(nav,'← Back',()=>go(page-1))
+ if(page===14)button(quiz,'Make your own',openRideImport)
+ if(page)button(nav,'←',()=>go(page-1),'Previous page','nav-arrow')
  if(page===0)button(nav,'Wrap my rides',openRideImport,'Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded')
  if(page!==chapters.length-1&&chapters[page]!=='equipment')button(nav,'Share ↑',sharePage)
+ if(page===8)button(nav,'↻',()=>animateChapter(true),'Replay route','nav-icon')
  if(page===chapters.length-1){
   button(nav,'Replay',()=>{snackIndex=0;go(0)})
   button(nav,'Save poster ↓',savePoster)
- }else button(nav,page===0?'Start my recap →':'Next →',()=>go(page+1))
+ }else button(nav,page===0?'Start my recap →':'→',()=>go(page+1),page===0?null:'Next page',page===0?null:'nav-arrow')
  animateChapter()
  scheduleAuto()
 }
