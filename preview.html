@@ -43,7 +43,7 @@ a.kit-item:hover .kit-name,a.kit-item:focus-visible .kit-name{text-decoration:un
 #kit-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #import-corner{position:absolute;top:2.5%;right:6%;z-index:5;min-height:0;flex:none;width:auto;padding:1cqw 3cqw;font-size:3.4cqw;background:rgba(246,239,227,.88);color:#2c3435;border:1.5px solid #2c3435;border-radius:20cqw}
 </style>
-<main><canvas width="1080" height="1920" role="img" aria-live="polite"></canvas><div id="kit-display" hidden></div><div id="kit-status" role="status"></div><section></section><nav></nav><button id="import-corner" type="button">Import ↓</button></main>
+<main><canvas width="1080" height="1920" role="img" aria-live="polite"></canvas><div id="kit-display" hidden></div><div id="kit-status" role="status"></div><section></section><nav></nav><button id="import-corner" type="button" title="Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded">Import ↓</button></main>
 <dialog id="kit-editor" aria-labelledby="kit-editor-title">
  <form id="kit-form">
   <header><h2 id="kit-editor-title">Edit your ride kit</h2><button type="button" id="cancel-kit">Cancel</button></header>
@@ -718,7 +718,7 @@ function draw(t){
  if(page===0){
  drawWheel(540,994,400,t);line('RIDE',390,285);line('WRAPPED',570,204)
  label(rides.length+' rides',64,1540,156,accent);if(importNote)label(importNote,64,1630,44,accent)
- else line(importedActive?'Your imported rides · tap Import to change':'Netherlands and Spain',1630,49)
+ else line(importedActive?'Your imported rides · tap Import to change':'Tap Import ↑ to wrap your own rides',1630,49)
  }else if(page===1){
  line('Your cycling passport',285,83)
  label(importedActive?rides.length+' rides':destinations.length+' countries',64,520,152,accent)
@@ -1311,7 +1311,7 @@ async function handleRideImport(fileList){
  }
  const {rides:deduped}=dedupeRides(rides)
  if(!deduped.length){
-  importNote='No rides found in those files. Try .gpx or .tcx from Strava.'
+  importNote='No rides found in those files. Try .gpx, .tcx or .fit from Strava, Garmin or COROS.'
   if(skipped.length)importNote+=' ('+skipped[0]+')'
   go(0)
   return
