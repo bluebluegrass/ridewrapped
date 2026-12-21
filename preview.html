@@ -971,7 +971,7 @@ function go(n){
  if(page===14)button(quiz,'Make your own',openRideImport)
  if(page)button(nav,'←',()=>go(page-1),'Previous page','nav-arrow')
  if(page===0)button(nav,'Wrap my rides',openRideImport,'Import your own .gpx, .tcx or .fit files from Strava, Garmin or COROS — parsed in your browser, nothing is uploaded')
- if(page!==chapters.length-1&&chapters[page]!=='equipment')button(nav,'Share ↑',sharePage)
+ if(page!==0&&page!==chapters.length-1&&chapters[page]!=='equipment')button(nav,'Share ↑',sharePage)
  if(page===8)button(nav,'↻',()=>animateChapter(true),'Replay route','nav-icon')
  if(page===chapters.length-1){
   button(nav,'Replay',()=>{snackIndex=0;go(0)})
