@@ -1,0 +1,50 @@
+name: Publish Ride Wrapped to simona.life
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-ride-wrapped
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out private source
+        uses: actions/checkout@v4
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Build public files
+        run: python3 source/scripts/build-public.py "$RUNNER_TEMP/ridewrapped"
+
+      - name: Check out the public website
+        uses: actions/checkout@v4
+        with:
+          repository: bluebluegrass/simona.life
+          ref: master
+          path: website
+          token: ${{ secrets.SIMONA_SITE_DEPLOY_TOKEN }}
+
+      - name: Publish the Ride Wrapped folder
+        working-directory: website
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          rsync -r --delete "$RUNNER_TEMP/ridewrapped/" ridewrapped/
+          git add -- ridewrapped/
+          if git diff --cached --quiet -- ridewrapped/; then
+            exit 0
+          fi
+          git config user.name "Ride Wrapped publish"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Ride Wrapped from ${SOURCE_SHA:0:7}"
+          git push origin HEAD:master
